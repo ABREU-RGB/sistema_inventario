@@ -56,7 +56,6 @@
                                     <a href="#viewModal{{ $persona->id }}" data-toggle="modal" class="btn btn-info"
                                         title="Ver detalles"><i class="fas fa-eye"></i></a>
 
-                                    <!-- Modal -->
                                     <div class="modal fade" id="viewModal{{ $persona->id }}" tabindex="-1"
                                         role="dialog" aria-labelledby="viewModalLabel{{ $persona->id }}"
                                         aria-hidden="true">

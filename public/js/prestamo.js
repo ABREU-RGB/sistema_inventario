@@ -1,19 +1,9 @@
-// ---------------------- Inicio: Inicialización dinámica del formulario ----------------------
-/**
- * initPrestamoForm: inicializa todos los handlers del formulario de préstamo.
- * Llamar cada vez que se inserte el HTML del formulario por AJAX.
- */
 window.initPrestamoForm = function initPrestamoForm() {
-    // ocultarMensajes() ya lo tienes definido; ejecutarlo si existe
     if (typeof ocultarMensajes === 'function') ocultarMensajes();
 
-    // Soportar ambos IDs (form-prestamo o editForm)
     const form = document.getElementById('form-prestamo') || document.getElementById('editForm');
     if (!form) return;
 
-    // ---------------- Opciones del select de libros ----------------
-    // Si el servidor provee window.librosOptions puedes usarlo.
-    // Si no, tomamos las opciones del primer select-libro existente.
     let opcionesHTML = (window.librosOptions && String(window.librosOptions).trim().length) ? window.librosOptions : null;
     if (!opcionesHTML) {
         const primerSelect = form.querySelector('.select-libro');
@@ -21,7 +11,6 @@ window.initPrestamoForm = function initPrestamoForm() {
         else opcionesHTML = '<option value="">Seleccione un libro</option>';
     }
 
-    // ---------------- Contador inicial (busca el mayor índice en los name existentes) ----------------
     let contadorLibros = 0;
     const nameRegex = /libros\[(\d+)\]\[libro_id\]/;
     form.querySelectorAll('select[name]').forEach(s => {
@@ -31,10 +20,8 @@ window.initPrestamoForm = function initPrestamoForm() {
             if (!isNaN(idx) && idx > contadorLibros) contadorLibros = idx;
         }
     });
-    // Aseguramos que el siguiente sea +1
     contadorLibros = contadorLibros;
 
-    // ---------------- Funciones auxiliares ----------------
     function actualizarBotonesEliminar() {
         const botones = form.querySelectorAll('.btn-eliminar-libro');
         const items = form.querySelectorAll('.libro-item');
@@ -73,10 +60,8 @@ window.initPrestamoForm = function initPrestamoForm() {
         `;
     }
 
-    // ---------------- Event: Agregar libro ----------------
     const btnAgregar = form.querySelector('#agregar-libro');
     if (btnAgregar) {
-        // quitar listeners previos para evitar duplicados
         btnAgregar.replaceWith(btnAgregar.cloneNode(true));
     }
     const btnAgregarNuevo = form.querySelector('#agregar-libro');
@@ -90,10 +75,8 @@ window.initPrestamoForm = function initPrestamoForm() {
         });
     }
 
-    // ---------------- Delegación: Eliminar libro (delegación local al contenedor del form) ----------------
     const librosContainer = form.querySelector('#libros-container');
     if (librosContainer) {
-        // eliminar event listener previo si existiera (evitar duplicados)
         librosContainer.replaceWith(librosContainer.cloneNode(true));
     }
     const librosContainerNuevo = form.querySelector('#libros-container');
@@ -110,11 +93,8 @@ window.initPrestamoForm = function initPrestamoForm() {
         });
     }
 
-    // ---------------- Validaciones y comportamiento de inputs que tenías ----------------
-    // Quitar clase is-invalid al escribir
     const inputs = form.querySelectorAll('input, select, textarea');
     inputs.forEach(input => {
-        // remover listeners previos para evitar duplicados (si se re-inicia varias veces)
         input.removeEventListener('input', input._removeInvalidListener);
         const listener = function () {
             if (this.classList.contains('is-invalid')) {
@@ -143,8 +123,6 @@ window.initPrestamoForm = function initPrestamoForm() {
             input._dateListener = dateListener;
         }
     });
-
-    // Forzar cantidad mínima a 1
     form.removeEventListener('change', form._cantidadListener);
     const cantidadListener = function (e) {
         if (e.target && e.target.classList && e.target.classList.contains('cantidad-libro')) {
@@ -153,8 +131,6 @@ window.initPrestamoForm = function initPrestamoForm() {
     };
     form.addEventListener('change', cantidadListener);
     form._cantidadListener = cantidadListener;
-
-    // ---------------- Contador de caracteres para descripción ----------------
     const descripcionField = form.querySelector('#descripcion');
     const contador = form.querySelector('#contador-caracteres');
     if (descripcionField) {
@@ -164,33 +140,22 @@ window.initPrestamoForm = function initPrestamoForm() {
         };
         descripcionField.addEventListener('input', charListener);
         descripcionField._charListener = charListener;
-        // set initial counter text
         if (contador) contador.textContent = descripcionField.value.length;
     }
 
-    // ---------------- Reset del formulario: re-inicializar (para mantener estado consistente) ----------------
     form.removeEventListener('reset', form._resetListener);
     const resetListener = function () {
-        // esperar que el reset se aplique
         setTimeout(() => {
             initPrestamoForm();
         }, 50);
     };
     form.addEventListener('reset', resetListener);
     form._resetListener = resetListener;
-
-    // Finalmente actualizar botones eliminar según el estado actual
     actualizarBotonesEliminar();
 };
 
-//PARTE DE AJAX
-
-
-
-// Muestra un alert de éxito (estilo similar al session('success'))
 function showSuccessAlert(message){
     const container = document.querySelector('.col-md-12') || document.body
-    // Si ya hay un alert de éxito, actualizar el mensaje y no crear otro
     const existing = container.querySelector('.alert.alert-success.alert-dismissible[data-js-success]')
     if (existing) {
         const msgEl = existing.querySelector('.js-success-message')
@@ -231,15 +196,11 @@ function reloadTable(){
     
 }
 
-
-// Reemplaza o añade este handler (asegúrate de que esté cargado después de jQuery)
 $(document).on('submit', '#editForm, .editForm', function(e){
     e.preventDefault();
     var $form = $(this);
     var formData = new FormData(this);
     var csrf = $('meta[name="csrf-token"]').attr('content');
-
-    // Si usas method spoofing (<input name="_method" value="PUT">) lo tomamos:
     var method = ($form.find('input[name="_method"]').val() || $form.attr('method') || 'POST').toUpperCase();
 
     $.ajax({
@@ -275,8 +236,6 @@ $(document).on('submit', '#editForm, .editForm', function(e){
 
 });
 
-
-// --- Navegación dinámica sin spinner ---
 if (typeof Swal === 'undefined') {
     var s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11';
@@ -319,7 +278,6 @@ function fetchAndSwap(url, onDone){
     });
 }
 
-// ---------------------- Ejecutar init al cargar la página por primera vez ----------------------
 document.addEventListener('DOMContentLoaded', function() {
     if (typeof window.initPrestamoForm === 'function') window.initPrestamoForm();
 });
@@ -349,7 +307,6 @@ function GoTo(url){
 
 window.addEventListener('popstate', function (event) {
     if (event.state && event.state.urlPath) {
-        // Recargar el contenido para la URL actual
         $.ajax({
             url: location.pathname + location.search,
             method: 'GET',
@@ -358,7 +315,6 @@ window.addEventListener('popstate', function (event) {
     }
 });
 
-// Envío AJAX de creación: sin recargar, mostrar alerta y volver al listado
 $(document).on('submit', '#form-prestamo', function(e){
     e.preventDefault();
     var $form = $(this);
@@ -377,7 +333,6 @@ $(document).on('submit', '#form-prestamo', function(e){
             'Accept': 'application/json' 
         }
     }).done(function(resp){
-        // Éxito: volver al listado y mostrar alerta
         if (resp && resp.status === 'success') {
             if (typeof fetchAndSwap === 'function') {
                 fetchAndSwap(window.routePrestamoIndex, function(){
@@ -390,7 +345,6 @@ $(document).on('submit', '#form-prestamo', function(e){
                     }
                 });
             } else {
-                // Si no existe fetchAndSwap, recargar con redirect
                 if (typeof Swal !== 'undefined') {
                     Swal.fire({
                         icon: 'success',
@@ -402,7 +356,6 @@ $(document).on('submit', '#form-prestamo', function(e){
                 }
             }
         } else {
-            // Si la respuesta no tiene status esperado
             var msg = (resp && resp.message) ? resp.message : 'Respuesta inesperada del servidor.';
             if (typeof Swal !== 'undefined') {
                 Swal.fire({ icon: 'error', title: 'Error', text: msg });

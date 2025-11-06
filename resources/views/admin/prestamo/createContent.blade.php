@@ -6,7 +6,6 @@
         @csrf
         <div class="card-body">
             <div class="row">
-                <!-- Primera columna -->
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="estudiante_id">Estudiante</label>
@@ -41,7 +40,6 @@
                     </div>
                 </div>
 
-                <!-- Segunda columna -->
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="fecha_inicio">Fecha de Inicio</label>
@@ -73,7 +71,6 @@
                 </div>
             </div>
 
-            <!-- Sección de Detalles del Préstamo -->
             <div class="card mt-4">
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
@@ -85,7 +82,6 @@
                 </div>
                 <div class="card-body">
                     <div id="libros-container">
-                        <!-- Libro inicial -->
                         <div class="row libro-item mb-3">
                             <div class="col-md-5">
                                 <div class="form-group">

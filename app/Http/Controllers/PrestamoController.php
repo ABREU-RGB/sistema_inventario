@@ -16,7 +16,8 @@ class PrestamoController extends Controller
     {
         $buscar = $request->input('buscar');
         $data = Prestamo::showData($buscar);
-        if($request->ajax()){
+        if($request->ajax())
+        {
             return view('admin.prestamo.indexContent', compact('data'));
         }
 
@@ -29,7 +30,8 @@ class PrestamoController extends Controller
     {
         [$estudiantes, $libros] = Prestamo::obtenerTodos();
 
-        if($request->ajax()){
+        if($request->ajax())
+        {
             return view('admin.prestamo.createContent', compact('estudiantes', 'libros'));
         }
 
@@ -65,12 +67,14 @@ class PrestamoController extends Controller
             //Ejecutamos la funcion
             [$isPass , $message] = Prestamo::guardarPrestamo($validate);
 
-            if($isPass){
+            if($isPass)
+            {
                 return response()->json([
                     'status' => 'success',
                     'message' => $message
                 ]);
-            }else{
+            }else
+            {
                 return response()->json([
                     'status' => 'error',
                     'message' => $message
@@ -88,15 +92,19 @@ class PrestamoController extends Controller
         \Log::info('Estudiantes: ' . $estudiantes->count());
         \Log::info('Libros: ' . $libros->count());
         
-        try {
+        try 
+        {
             $data = Prestamo::find($id);
             \Log::info('Préstamo encontrado: ' . ($data ? 'Sí' : 'No'));
-        } catch (\Exception $e) {
+        } 
+        catch (\Exception $e) 
+        {
             \Log::error('Error al buscar préstamo: ' . $e->getMessage());
             throw $e;
         }
         
-        if (!$data) {
+        if (!$data) 
+        {
             if (request()->ajax()) {
                 return response()->json(['error' => 'Préstamo no encontrado'], 404);
             }
@@ -109,7 +117,8 @@ class PrestamoController extends Controller
         ->where('detalle_prestamo.prestamo_id', $id)
         ->get();
 
-        if (request()->ajax()) {
+        if (request()->ajax()) 
+        {
             return view('admin.prestamo.editContent', compact('estudiantes', 'libros', 'data', 'detalleLibros'));
         }
         
@@ -129,7 +138,6 @@ class PrestamoController extends Controller
         ]);
 
         if($validate){
-            //Ejecutamos la funcion
             [$isPass , $message] = Prestamo::updatePrestamo($validate, $id);
 
             if($isPass){
@@ -150,7 +158,8 @@ class PrestamoController extends Controller
     public function destroy($id)
     {
         $prestamo = Prestamo::find($id);
-        if ($prestamo) {
+        if ($prestamo) 
+        {
             $prestamo->update([
                 'estatus' => 0,
             ]);

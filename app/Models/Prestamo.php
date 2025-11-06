@@ -23,12 +23,11 @@ class Prestamo extends Model
         return $this->belongsTo(User::class);
     }
 
-    //funciones
 
-    public static function obtenerTodos(){
-        //recuperamos los estudiantes a prestar(en este caso los usuarios de ejemplo)
+    public static function obtenerTodos()
+    {
+
         $estudiantes = User::select('id','name')->get();
-        //recuperamos los libros a prestar
         $libros = libro::select('id','titulo', 'autor')->get();
 
         return [$estudiantes, $libros];
@@ -42,8 +41,8 @@ class Prestamo extends Model
         ->select('prestamo_libro.id', 'users.name', 'detalle_prestamo.libro_id', 'detalle_prestamo.cantidad', 'prestamo_libro.fecha_inicio', 'prestamo_libro.fecha_fin', 'prestamo_libro.descripcion', 'prestamo_libro.estatus')
         ->where('prestamo_libro.estatus', 1);
 
-        //Buscamos por nombre
-        if($buscar){
+        if($buscar)
+        {
             $data->where('users.name', 'like', "%{$buscar}%");
         }   
 
@@ -51,7 +50,8 @@ class Prestamo extends Model
     }
 
     public static function guardarPrestamo($validate){
-        try{
+        try
+        {
             DB::beginTransaction();
 
             $prestamo_id = DB::table('prestamo_libro')->insertGetId([
@@ -62,11 +62,10 @@ class Prestamo extends Model
                 'estatus' => 1,
             ]);
             
-            //recuperamos el array de libros
             $libros_colletion = $validate['libros'];
 
-            foreach ($libros_colletion as $libroData) {
-                //Inserta los libros en la tabla detalle_prestamo
+            foreach ($libros_colletion as $libroData) 
+            {
                 DB::table('detalle_prestamo')->insert([
                     'prestamo_id' => $prestamo_id,
                     'libro_id' => $libroData['libro_id'],
@@ -78,7 +77,9 @@ class Prestamo extends Model
             DB::commit();
 
             return [true, 'Prestamo guardado correctamente'];
-        }catch(Exception $e){
+        }
+        catch(Exception $e)
+        {
             DB::rollBack();
             
             return [false, 'Error al guardar el prestamo'. $e->getMessage()];
@@ -87,10 +88,10 @@ class Prestamo extends Model
 
     public static function updatePrestamo($validate, $id)
     {
-        try {
+        try 
+        {
             DB::beginTransaction();
 
-            // 1️⃣ Actualizamos el préstamo principal
             DB::table('prestamo_libro')
                 ->where('id', $id)
                 ->update([
@@ -100,28 +101,28 @@ class Prestamo extends Model
                     'descripcion'   => $validate['descripcion'] ?? "Sin Descripción",
                 ]);
 
-            // 2️⃣ Obtenemos los detalles actuales
             $detallesActuales = DB::table('detalle_prestamo')
                 ->where('prestamo_id', $id)
-                ->pluck('id', 'libro_id') // [libro_id => detalle_id]
+                ->pluck('id', 'libro_id')
                 ->toArray();
 
-            // 3️⃣ Recorremos los nuevos libros enviados
             $librosNuevos = $validate['libros'];
             $librosNuevosIds = [];
 
-            foreach ($librosNuevos as $libroData) {
+            foreach ($librosNuevos as $libroData) 
+            {
                 $libro_id = $libroData['libro_id'];
                 $cantidad = $libroData['cantidad'];
                 $librosNuevosIds[] = $libro_id;
 
-                // Si ya existe, actualizamos cantidad
-                if (isset($detallesActuales[$libro_id])) {
+                if (isset($detallesActuales[$libro_id])) 
+                {
                     DB::table('detalle_prestamo')
                         ->where('id', $detallesActuales[$libro_id])
                         ->update(['cantidad' => $cantidad]);
-                } else {
-                    // Si no existe, insertamos nuevo detalle
+                } 
+                else 
+                {
                     DB::table('detalle_prestamo')->insert([
                         'prestamo_id' => $id,
                         'libro_id'    => $libro_id,
@@ -130,7 +131,6 @@ class Prestamo extends Model
                 }
             }
 
-            // 4️⃣ Eliminamos los libros que ya no están en la nueva lista
             DB::table('detalle_prestamo')
                 ->where('prestamo_id', $id)
                 ->whereNotIn('libro_id', $librosNuevosIds)
@@ -139,7 +139,9 @@ class Prestamo extends Model
             DB::commit();
 
             return [true, 'Préstamo actualizado correctamente'];
-        } catch (Exception $e) {
+        } 
+        catch (Exception $e) 
+        {
             DB::rollBack();
             return [false, 'Error al actualizar el préstamo: ' . $e->getMessage()];
         }
