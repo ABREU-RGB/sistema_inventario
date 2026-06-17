@@ -1,0 +1,44 @@
+
+
+/* Contenedor principal de los resultados (la caja blanca que cae) */
+.res-busqueda { 
+    position: absolute; 
+    z-index: 1050; 
+    width: 100%; 
+    max-height: 200px; 
+    overflow-y: auto; 
+    display: none; 
+    background: white; 
+    border: 1px solid #ced4da; 
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    margin-top: -1px;
+}
+
+/* Cada ítem o sugerencia dentro de la lista */
+.res-item { 
+    cursor: pointer; 
+    padding: 10px 12px; 
+    border-bottom: 1px solid #f1f1f1; 
+    color: #495057;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+}
+
+/* El último ítem no necesita borde inferior */
+.res-item:last-child {
+    border-bottom: none;
+}
+
+/* Efecto visual cuando pasas el ratón por encima */
+.res-item:hover { 
+    background: #007bff; 
+    color: white !important; 
+}
+
+/* Estilo para cuando el buscador no encuentra nada */
+.res-item.text-muted {
+    cursor: default;
+    background: #fff;
+    color: #6c757d !important;
+}

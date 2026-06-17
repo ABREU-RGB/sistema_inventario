@@ -12,7 +12,7 @@ class PasswordController extends Controller
 
         public function index()
     {
-        return view('admin.libros.contraseña.index');
+        return view('contraseña.index');
     }
 
 
@@ -20,7 +20,7 @@ class PasswordController extends Controller
     public function edit($id)
     {
         $contraseña = User::obtenerPorIdContraseña($id);
-        return view('admin.libros.contraseña.edit', compact('contraseña'));
+        return view('contraseña.edit', compact('contraseña'));
     }
 
     public function update(Request $request, $id)
@@ -39,6 +39,6 @@ class PasswordController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.libros.usuarios.index')->with('success', 'contraseña actualizada correctamente.');
+        return redirect()->route('usuarios.index')->with('success', 'contraseña actualizada correctamente.');
     }
 }

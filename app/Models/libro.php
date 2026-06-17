@@ -41,11 +41,18 @@ class libro extends Model
 }
 
 
+    /**
+     * Selecciona un libro específico coincidiendo su llave primaria
+     */
     public static function obtenerPorId($id)
     {
         return DB::table('libros')->where('id', $id)->first();
     }
 
+    /**
+     * Ejecuta una inserción masiva a la Base de datos
+     * @param array $data Los datos del formulario del usuario
+     */
     public static function crearLibro($data)
     {
         return DB::table('libros')->insert([
@@ -60,6 +67,9 @@ class libro extends Model
         ]);
     }
 
+    /**
+     * Actualiza y sobrescribe variables de un registro
+     */
     public static function actualizarLibro($id, $data)
     {
         return DB::table('libros')->where('id', $id)->update([
@@ -73,9 +83,17 @@ class libro extends Model
         ]);
     }
 
+    /**
+     * Eliminación Lógica (Update). Se cambia el estatus a 0 en vez de ejecutar Delete() 
+     * Esto protege préstamos anteriores que necesitan de este libro como constancia.
+     */
     public static function eliminarLibro($id)
     {
         return DB::table('libros')->where('id', $id)->delete();
+        return DB::table('libros')->where('id', $id)->update([
+            'estatus' => 0,
+            'updated_at' => Carbon::now()
+        ]);
     }
 
     

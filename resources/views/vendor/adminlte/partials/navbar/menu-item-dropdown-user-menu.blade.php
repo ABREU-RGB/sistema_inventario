@@ -68,7 +68,7 @@
                 </a>
             @endif
             <a class="btn btn-default btn-flat float-right btn-block"
-                href="{{ route('admin.libros.usuarios.perfil', ['id' => Auth::user()->id]) }}"><i
+                href="{{ route('usuarios.perfil', ['id' => Auth::user()->id]) }}"><i
                     class="fa fa-fw fa-user text-lightblue"></i>Perfil</a>
             <a class="btn btn-default btn-flat float-right @if (!$profile_url) btn-block @endif"
                 href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

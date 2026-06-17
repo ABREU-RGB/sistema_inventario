@@ -48,7 +48,7 @@ return [
     */
 
     'google_fonts' => [
-        'allowed' => true,
+        'allowed' => false,
     ],
 
     /*
@@ -306,11 +306,17 @@ return [
             'topnav_right' => true,
         ],
 
-        
+
 
         [
             'type' => 'fullscreen-widget',
             'topnav_right' => true,
+        ],
+        [
+            'type' => 'darkmode-widget',
+            'topnav_right' => true,
+            'icon_enabled' => 'fas fa-moon',
+            'icon_disabled' => 'fas fa-sun',
         ],
 
         // Sidebar items:
@@ -320,26 +326,76 @@ return [
         ],
 
         [
-            'type' => 'pages',
-            'text' => 'Libros',
-            'url'  => 'admin/libros',
-            'icon' => 'fas fa-book',
-            'classes' => 'bg-primary',
-        ],
-        [
-            'type' => 'pages',
-            'text' => 'Prestamo',
-            'url'  => 'admin/prestamo',
-            'icon' => 'fas fa-book',
-            'classes' => 'bg-primary',
-        ],
 
+            'text' => 'Libros',
+            'url'  => 'libros',
+            'icon' => 'fas fa-book',
+            'classes' => 'bg-primary',
+        ],
+                [
+            'text' => 'Prestamo',
+            'url'  => 'prestamo',
+            'icon' => 'fas fa-book',
+            'classes' => 'bg-primary',
+        ],
         [
-            'type' => 'pages',
+            'text' => 'Vehículos',
+            'url'  => 'vehiculos',
+            'icon' => 'fas fa-car',
+            'classes' => 'bg-primary',
+        ],
+        [
+            'text' => 'Alquiler de Vehículos',
+            'url'  => 'alquiler_vehiculo',
+            'icon' => 'fas fa-car',
+            'classes' => 'bg-primary',
+        ],
+        [
             'text' => 'Usuarios',
-            'url'  => 'admin/usuarios',
+            'url'  => 'usuarios',
             'icon' => 'fas fa-user',
             'classes' => 'bg-primary',
+        ],
+        [
+            'text' => 'Clientes',
+            'url'  => 'clientes',
+            'icon' => 'fas fa-users',
+            'classes' => 'bg-primary',
+        ],
+        [
+            'text' => 'Productos',
+            'url'  => 'productos',
+            'icon' => 'fas fa-box',
+            'classes' => 'bg-primary',
+        ],
+        [
+            'text' => 'Inventario',
+            'url'  => 'inventario',
+            'icon' => 'fas fa-boxes',
+            'classes' => 'bg-primary',
+        ],
+        [
+            'text' => 'Facturación',
+            'url'  => 'facturas',
+            'icon' => 'fas fa-file-invoice-dollar',
+            'classes' => 'bg-primary',
+        ],
+        [
+            'text' => 'Tesorería',
+            'icon' => 'fas fa-wallet',
+            'classes' => 'bg-primary',
+            'submenu' => [
+                [
+                    'text' => 'Caja y Movimientos',
+                    'url'  => 'tesoreria',
+                    'icon' => 'fas fa-cash-register',
+                ],
+                [
+                    'text' => 'Historial Detallado',
+                    'url'  => 'tesoreria/historial',
+                    'icon' => 'fas fa-history',
+                ],
+            ]
         ],
 
         [

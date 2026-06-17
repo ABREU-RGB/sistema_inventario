@@ -9,24 +9,32 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
-    //
-
+    /**
+     * Renderiza la lista paginada de usuarios en el sistema.
+     */
     public function index()
     {
+        // $perPage define la cantidad, y pide los datos al modelo vía DB::table
         $perPage = request()->get('perPage', 10);
         $usuarios = User::obtenerTodos($perPage);
-        return view('admin.libros.usuarios.index', compact('usuarios', 'perPage'));
+        return view('usuarios.index', compact('usuarios', 'perPage'));
     }
 
+    /**
+     * Visualiza los datos de perfil.
+     */
     public function show($id)
     {
         $usuario = User::buscarUsuarios($id);
-        return view('admin.libros.usuarios.perfil', compact('usuario'));
+        return view('usuarios.perfil', compact('usuario'));
     }
 
-
+    /**
+     * Realiza el registro del usuario (Ahora con Query Builder en vez de Eloquent).
+     */
     public function store(Request $request)
     {
+        // Validaciones regulares
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|unique:users,email',
@@ -34,38 +42,40 @@ class UserController extends Controller
             'password' => 'required|string|min:6|confirmed',
         ]);
 
-        // Crear usuario (Eloquent aplica hashing por el cast 'password' => 'hashed')
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'perfil' => $validated['perfil'],
-            'password' => $validated['password'],
-        ]);
+        // Se envía al modelo para que la procese en DB::table
+        // Retorna el identificador asignado en BD
+        $userId = User::crearUsuario($validated);
 
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'El usuario se creó correctamente.',
                 'data' => [
-                    'id' => $user->id,
-                    'perfil' => $user->perfil,
-                    'name' => $user->name,
-                    'email' => $user->email,
+                    'id' => $userId,
+                    'perfil' => $validated['perfil'],
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
                 ]
             ]);
         }
 
-        return redirect()->route('admin.libros.usuarios.index')->with('success', 'Usuario creado correctamente.');
+        return redirect()->route('usuarios.index')->with('success', 'Usuario creado correctamente.');
     }
 
 
 
+    /**
+     * Trae el formulario cargado con información para edición.
+     */
     public function edit($id)
     {
         $usuarios = User::obtenerPorId($id);
-        return view('admin.libros.usuarios.edit', compact('usuarios'));
+        return view('usuarios.edit', compact('usuarios'));
     }
 
+    /**
+     * Actualiza los datos generales (sin tocar contraseñas)
+     */
     public function update(Request $request, $id)
     {
         // Validar los datos del formulario
@@ -84,9 +94,12 @@ class UserController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.libros.usuarios.index')->with('success', 'usuario actualizado correctamente.');
+        return redirect()->route('usuarios.index')->with('success', 'usuario actualizado correctamente.');
     }
 
+    /**
+     * Lógica para reinicio y encriptado manual de nuevas contraseñas.
+     */
     public function updatePassword(Request $request, $id)
     {
         $validated = $request->validate([
@@ -104,7 +117,7 @@ class UserController extends Controller
                     'message' => 'Usuario no encontrado.',
                 ], 404);
             }
-            return redirect()->route('admin.libros.usuarios.index')->with('error', 'Usuario no encontrado.');
+            return redirect()->route('usuarios.index')->with('error', 'Usuario no encontrado.');
         }
 
         // Verificar que la contraseña actual sea correcta
@@ -128,7 +141,7 @@ class UserController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.libros.usuarios.index')->with('success', 'Contraseña actualizada correctamente.');
+        return redirect()->route('usuarios.index')->with('success', 'Contraseña actualizada correctamente.');
 }
 
 }

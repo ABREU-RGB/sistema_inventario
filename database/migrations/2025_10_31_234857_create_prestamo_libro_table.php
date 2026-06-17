@@ -25,7 +25,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('prestamo_id')->constrained('prestamo_libro')->cascadeOnDelete();
             $table->foreignId('libro_id')->constrained('libros')->cascadeOnDelete();
-            $table->integer('cantidad');   
+            $table->integer('cantidad');
+            $table->integer('estatus')->default(1);
             $table->timestamps();
         });
     }

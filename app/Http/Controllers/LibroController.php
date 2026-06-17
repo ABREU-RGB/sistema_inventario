@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\libro;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Exception;
 
 
@@ -17,9 +18,9 @@ class LibroController extends Controller
         $buscar = $request->input('buscar');
         $libros = libro::buscarLibros($buscar, 10);
         if ($request->ajax()) {
-            return view('admin.libros.components.indexContent', compact('libros', 'buscar'));
+            return view('libros.components.indexContent', compact('libros', 'buscar'));
         }
-        return view('admin.libros.index', compact('libros', 'buscar'));
+        return view('libros.index', compact('libros', 'buscar'));
     }
 
     /**
@@ -28,9 +29,9 @@ class LibroController extends Controller
     public function create(Request $request)
     {
         if ($request->ajax()) {
-            return view('admin.libros.components.createContent');
+            return view('libros.components.createContent');
         }
-        return redirect()->route('admin.libros.index'   );
+        return redirect()->route('libros.index'   );
     }
 
     /**
@@ -58,7 +59,7 @@ class LibroController extends Controller
             }
 
             return redirect()
-                ->route('admin.libros.index')
+                ->route('libros.index')
                 ->with('success', 'Libro creado correctamente.');
 
         } catch (Exception $e) {
@@ -79,9 +80,9 @@ class LibroController extends Controller
     {
         $libro = libro::obtenerPorId($id);
         if (request()->ajax()) {
-            return view('admin.libros.components.editContent', compact('libro', 'id'));
+            return view('libros.components.editContent', compact('libro', 'id'));
         }
-        return view('admin.libros.edit', compact('libro', 'id'));
+        return view('libros.edit', compact('libro', 'id'));
     }
 
     /**
@@ -109,7 +110,7 @@ class LibroController extends Controller
             }
 
             return redirect()
-                ->route('admin.libros.index')
+                ->route('libros.index')
                 ->with('success', 'Libro actualizado correctamente.');
 
         } catch (Exception $e) {
@@ -128,15 +129,16 @@ class LibroController extends Controller
 
     public function destroy($id)
     {
-        $libro = libro::find($id);
-        if ($libro) {
-            $libro->update([
-                'estatus' => 0,
-            ]);
-            return redirect()->route('admin.libros.index')->with('success', 'Libro eliminado correctamente.');
+        $updated = DB::table('libros')->where('id', $id)->update([
+            'estatus' => 0,
+            'updated_at' => now(),
+        ]);
+
+        if ($updated) {
+            return redirect()->route('libros.index')->with('success', 'Libro eliminado correctamente.');
         }
 
-        return redirect()->route('admin.libros.index')->with('error', 'Libro no encontrado.');
+        return redirect()->route('libros.index')->with('error', 'Libro no encontrado.');
     }
 
 }

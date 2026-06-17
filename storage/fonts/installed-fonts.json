@@ -1,0 +1,12 @@
+{
+    "monserrat": {
+        "100": "monserrat_100_9c7d5307e5e11caeb1a384c712effe2c",
+        "normal": "C:\\xampp\\htdocs\\crud_libreria\\storage\\fonts\/monserrat_normal_d59eed99a9fb54ea3fd874f9cbbdf427",
+        "bold": "C:\\xampp\\htdocs\\laravel\\crud_libreria\\storage\\fonts\/monserrat_bold_73a7b9d5d62c5665ff40ae46666abf0d"
+    },
+    "montserrat": {
+        "100": "C:\\xampp\\htdocs\\crud_libreria\\storage\\fonts\/montserrat_100_2fd2d46fa22c378d9989e44189e83f6e",
+        "normal": "C:\\xampp\\htdocs\\crud_libreria\\storage\\fonts\/montserrat_normal_d59eed99a9fb54ea3fd874f9cbbdf427",
+        "bold": "montserrat_bold_73a7b9d5d62c5665ff40ae46666abf0d"
+    }
+}
