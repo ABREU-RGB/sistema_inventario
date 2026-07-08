@@ -27,7 +27,7 @@ class FacturaController extends Controller
 
     public function create(Request $request)
     {
-        $clientes = DB::table('clientes')->where('status', 'activo')->limit(5)->get();
+        $clientes = DB::table('clientes')->limit(5)->get();
 
         $productos = DB::table('productos')
             ->leftJoin('inventario', 'productos.id_producto', '=', 'inventario.producto_id')
@@ -49,7 +49,7 @@ class FacturaController extends Controller
             abort(404, 'Factura no encontrada');
         }
 
-        $clientes = DB::table('clientes')->where('status', 'activo')->limit(5)->get();
+        $clientes = DB::table('clientes')->limit(5)->get();
         $clienteSeleccionado = DB::table('clientes')->where('id', $factura->cliente_id)->first();
         if ($clienteSeleccionado && !$clientes->contains('id', $clienteSeleccionado->id)) {
             $clientes->push($clienteSeleccionado);
@@ -83,13 +83,18 @@ class FacturaController extends Controller
             'total' => 'required|numeric|min:0',
             'estado' => 'required|string|in:pagada,pendiente,anulada',
             'metodo_pago' => 'nullable|string|max:100',
+            'banco' => 'nullable|string|max:100',
             'detalles' => 'required|array|min:1',
             'detalles.*.producto_id' => 'required|integer|exists:productos,id_producto',
             'detalles.*.cantidad' => 'required|integer|min:1',
             'detalles.*.precio_unitario' => 'required|numeric|min:0',
             'detalles.*.descuento' => 'nullable|numeric|min:0',
-            'detalles.*.subtotal' => 'required|numeric|min:0'
         ]);
+
+        $metodo = $request->input('metodo_pago');
+        if (in_array($metodo, ['transferencia', 'pago_movil', 'tarjeta']) && !$request->input('banco')) {
+            return back()->withErrors(['banco' => 'El campo Banco Asociado es obligatorio para el método de pago seleccionado.'])->withInput();
+        }
 
         try {
             // Implementa aquí la actualización si necesitas editar facturas existentes
@@ -115,6 +120,7 @@ class FacturaController extends Controller
             'total' => 'required|numeric|min:0',
             'estado' => 'required|string|in:pagada,pendiente',
             'metodo_pago' => 'nullable|string|max:100',
+            'banco' => 'nullable|string|max:100',
             'detalles' => 'required|array|min:1',
             'detalles.*.producto_id' => 'required|integer|exists:productos,id_producto',
             'detalles.*.cantidad' => 'required|integer|min:1',
@@ -122,6 +128,17 @@ class FacturaController extends Controller
             'detalles.*.descuento' => 'nullable|numeric|min:0',
             'detalles.*.subtotal' => 'required|numeric|min:0'
         ]);
+
+        $metodo = $request->input('metodo_pago');
+        if (in_array($metodo, ['transferencia', 'pago_movil', 'tarjeta']) && !$request->input('banco')) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'El campo Banco Asociado es obligatorio para el método de pago seleccionado.'
+                ], 422);
+            }
+            return back()->withErrors(['banco' => 'El campo Banco Asociado es obligatorio para el método de pago seleccionado.'])->withInput();
+        }
 
         try {
             list($success, $message, $facturaId) = Factura::crearFacturaConDetalles($request->all());
@@ -171,8 +188,7 @@ class FacturaController extends Controller
         $page = max(1, (int) $request->input('page', 1));
         $perPage = 10;
 
-        $query = DB::table('clientes')
-            ->where('status', 'activo');
+        $query = DB::table('clientes');
 
         if ($term) {
             $query->where(function ($q) use ($term) {
@@ -307,5 +323,48 @@ class FacturaController extends Controller
         $fecha_inicio = $request->input('fecha_inicio');
         $fecha_fin = $request->input('fecha_fin');
         return Excel::download(new FacturasExport($fecha_inicio, $fecha_fin), 'reporte_facturas.xlsx');
+    }
+
+    public function buscarProductos(Request $request)
+    {
+        $term = $request->input('term');
+        $page = max(1, (int) $request->input('page', 1));
+        $perPage = 5;
+
+        $query = DB::table('productos')
+            ->leftJoin('inventario', 'productos.id_producto', '=', 'inventario.producto_id')
+            ->select('productos.*', DB::raw('COALESCE(inventario.stock_actual, 0) as stock_actual'))
+            ->where('productos.estatus', 1);
+
+        if ($term) {
+            $query->where(function ($q) use ($term) {
+                $q->where('productos.nombre', 'like', "%{$term}%")
+                  ->orWhere('productos.codigo_barra', 'like', "%{$term}%");
+            });
+        }
+
+        $total = $query->count();
+        $productos = $query->orderBy('productos.id_producto', 'desc')
+            ->offset(($page - 1) * $perPage)
+            ->limit($perPage)
+            ->get();
+
+        $results = $productos->map(function ($p) {
+            $stockLabel = ((int)$p->stock_actual <= 0) ? ' (Agotado)' : " (Stock: {$p->stock_actual})";
+            return [
+                'id' => $p->id_producto,
+                'text' => "{$p->nombre} (Cód: {$p->codigo_barra}){$stockLabel}",
+                'precio' => $p->precio,
+                'descuento' => $p->descuento,
+                'stock_actual' => $p->stock_actual
+            ];
+        });
+
+        return response()->json([
+            'results' => $results,
+            'pagination' => [
+                'more' => ($page * $perPage) < $total
+            ]
+        ]);
     }
 }

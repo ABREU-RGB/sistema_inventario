@@ -16,13 +16,39 @@ class TesoreriaController extends Controller
         $buscar = $request->input('buscar');
         $fecha_inicio = $request->input('fecha_inicio');
         $fecha_fin = $request->input('fecha_fin');
-        $movimientos = Tesoreria::buscarMovimientos($buscar, 5, $fecha_inicio, $fecha_fin);
-        $balance = Tesoreria::obtenerBalance();
+        $bancoSeleccionado = $request->input('banco'); // e.g. 'Banesco', 'Banco de Venezuela', or null/empty
+
+        // Calculate balances dynamically
+        $balanceGeneral = Tesoreria::obtenerBalance();
+        
+        $ingresosBanesco = \DB::table('detalle_tesoreria')->where('banco', 'Banesco')->where('tipo_movimiento', 'ingreso')->sum('movimiento');
+        $egresosBanesco = \DB::table('detalle_tesoreria')->where('banco', 'Banesco')->where('tipo_movimiento', 'egreso')->sum('movimiento');
+        $balanceBanesco = $ingresosBanesco - $egresosBanesco;
+
+        $ingresosVenezuela = \DB::table('detalle_tesoreria')->where('banco', 'Banco de Venezuela')->where('tipo_movimiento', 'ingreso')->sum('movimiento');
+        $egresosVenezuela = \DB::table('detalle_tesoreria')->where('banco', 'Banco de Venezuela')->where('tipo_movimiento', 'egreso')->sum('movimiento');
+        $balanceVenezuela = $ingresosVenezuela - $egresosVenezuela;
+
+        $balanceCaja = $balanceGeneral - $balanceBanesco - $balanceVenezuela;
+
+        // Fetch movements only if a bank/account is selected to keep the listing organized
+        $movimientos = null;
+        if ($bancoSeleccionado) {
+            $movimientos = Tesoreria::buscarMovimientos($buscar, 5, $fecha_inicio, $fecha_fin, $bancoSeleccionado);
+        }
 
         if ($request->ajax()) {
-            return view('tesoreria.components.indexContent', compact('movimientos', 'buscar', 'balance', 'fecha_inicio', 'fecha_fin'));
+            return view('tesoreria.components.indexContent', compact(
+                'movimientos', 'buscar', 'bancoSeleccionado',
+                'balanceGeneral', 'balanceBanesco', 'balanceVenezuela', 'balanceCaja',
+                'fecha_inicio', 'fecha_fin'
+            ));
         }
-        return view('tesoreria.index', compact('movimientos', 'buscar', 'balance', 'fecha_inicio', 'fecha_fin'));
+        return view('tesoreria.index', compact(
+            'movimientos', 'buscar', 'bancoSeleccionado',
+            'balanceGeneral', 'balanceBanesco', 'balanceVenezuela', 'balanceCaja',
+            'fecha_inicio', 'fecha_fin'
+        ));
     }
 
     public function store(Request $request)
@@ -33,6 +59,7 @@ class TesoreriaController extends Controller
             'monto' => 'required|numeric|min:0.01',
             'fecha' => 'required|date',
             'metodo_pago' => 'required|string|max:100',
+            'banco' => 'nullable|string|max:100',
             'descripcion' => 'nullable|string'
         ]);
 
@@ -44,7 +71,8 @@ class TesoreriaController extends Controller
                 $request->fecha,
                 null, // No invoice for manual entries
                 $request->metodo_pago,
-                $request->descripcion
+                $request->descripcion,
+                $request->banco
             );
 
             if ($request->ajax()) {
@@ -131,7 +159,7 @@ class TesoreriaController extends Controller
             $detalle = \DB::table('detalle_tesoreria')
                 ->join('tesoreria', 'detalle_tesoreria.tesoreria_id', '=', 'tesoreria.id')
                 ->leftJoin('facturas', 'detalle_tesoreria.factura_id', '=', 'facturas.id')
-                ->leftJoin('clientes', 'facturas.cliente_id', '=', 'clientes.id')
+                ->leftJoin('users', 'facturas.cliente_id', '=', 'users.id')
                 ->select(
                     'detalle_tesoreria.*',
                     'tesoreria.concepto',
@@ -143,12 +171,12 @@ class TesoreriaController extends Controller
                     'facturas.descuento as factura_descuento',
                     'facturas.total as factura_total',
                     'facturas.estado as factura_estado',
-                    'clientes.nombre as cliente_nombre',
-                    'clientes.apellido as cliente_apellido',
-                    'clientes.cedula as cliente_cedula',
-                    'clientes.telefono as cliente_telefono',
-                    'clientes.email as cliente_email',
-                    'clientes.direccion as cliente_direccion'
+                    'users.name as cliente_nombre',
+                    'users.apellido as cliente_apellido',
+                    'users.cedula as cliente_cedula',
+                    'users.telefono as cliente_telefono',
+                    'users.email as cliente_email',
+                    'users.direccion as cliente_direccion'
                 )
                 ->where('detalle_tesoreria.id', $id)
                 ->first();
@@ -189,7 +217,7 @@ class TesoreriaController extends Controller
 
         $cliente = null;
         if ($clienteId) {
-            $cliente = \DB::table('clientes')->where('id', $clienteId)->first();
+            $cliente = \DB::table('users')->where('id', $clienteId)->first();
         }
 
         $pdf = PDF::loadView('tesoreria.reporteHistorialPDF', compact('data', 'cliente', 'buscar', 'fecha_inicio', 'fecha_fin'))

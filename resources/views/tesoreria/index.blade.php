@@ -50,7 +50,15 @@
                 return;
             }
             $('#filterModal').modal('hide');
-            fetchAndSwap(`${window.routeTesoreriaIndex}?fecha_inicio=${ini}&fecha_fin=${fin}`);
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentBanco = urlParams.get('banco') || '';
+            
+            let url = `${window.routeTesoreriaIndex}?fecha_inicio=${ini}&fecha_fin=${fin}`;
+            if (currentBanco) {
+                url += `&banco=${encodeURIComponent(currentBanco)}`;
+            }
+            fetchAndSwap(url);
         };
 
         function reloadTable() {
@@ -137,7 +145,14 @@
                         $('body').removeClass('modal-open');
                         $('.modal-backdrop').remove();
 
-                        fetchAndSwap(window.routeTesoreriaIndex, function() {
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const currentBanco = urlParams.get('banco') || '';
+                        let reloadUrl = window.routeTesoreriaIndex;
+                        if (currentBanco) {
+                            reloadUrl += `?banco=${encodeURIComponent(currentBanco)}`;
+                        }
+
+                        fetchAndSwap(reloadUrl, function() {
                             Swal.fire({
                                 icon: 'success',
                                 title: 'Éxito',

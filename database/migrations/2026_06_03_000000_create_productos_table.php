@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('marca', 50);
             $table->string('categoria', 100);
             $table->string('talla', 10)->nullable();
+            $table->string('peso', 20)->nullable();
             $table->string('color', 50)->nullable();
             $table->decimal('precio', 10, 2);
             $table->integer('estatus')->default(1);

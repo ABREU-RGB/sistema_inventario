@@ -37,14 +37,17 @@ class ProductoController extends Controller
             'nombre' => 'required|string|max:50',
             'marca' => 'required|string|max:50',
             'categoria' => 'required|string|max:100',
+            'tiene_medidas' => 'nullable|in:1',
             'tiene_talla' => 'nullable|in:1',
-            'talla' => 'required_if:tiene_talla,1|nullable|string|max:10',
+            'talla' => 'nullable|string|max:10',
+            'peso' => 'nullable|string|max:20',
             'color' => 'nullable|string|max:50',
+            'alto' => 'nullable|numeric|min:0',
+            'ancho' => 'nullable|numeric|min:0',
             'precio' => 'required|numeric|min:0',
+            'descuento' => 'nullable|numeric|min:0',
             'estatus' => 'required|integer',
-            'stock_minimo' => 'nullable|integer|min:0',
             'stock_inicial' => 'nullable|integer|min:0',
-            'ubicacion' => 'nullable|string|max:255'
         ]);
 
         try {
@@ -94,14 +97,17 @@ class ProductoController extends Controller
             'nombre' => 'required|string|max:50',
             'marca' => 'required|string|max:50',
             'categoria' => 'required|string|max:100',
+            'tiene_medidas' => 'nullable|in:1',
             'tiene_talla' => 'nullable|in:1',
-            'talla' => 'required_if:tiene_talla,1|nullable|string|max:10',
+            'talla' => 'nullable|string|max:10',
+            'peso' => 'nullable|string|max:20',
             'color' => 'nullable|string|max:50',
+            'alto' => 'nullable|numeric|min:0',
+            'ancho' => 'nullable|numeric|min:0',
             'precio' => 'required|numeric|min:0',
+            'descuento' => 'nullable|numeric|min:0',
             'estatus' => 'required|integer',
             'stock_actual' => 'nullable|integer|min:0',
-            'stock_minimo' => 'nullable|integer|min:0',
-            'ubicacion' => 'nullable|string|max:255'
         ]);
 
         try {
@@ -154,6 +160,19 @@ class ProductoController extends Controller
             ->setPaper('a4', 'portrait');
 
         return $pdf->stream('reporte_productos.pdf');
+    }
+
+    public function reporteIndividualPDF($id)
+    {
+        $producto = Producto::obtenerPorId($id);
+        if (!$producto) {
+            abort(404, 'Producto no encontrado');
+        }
+
+        $pdf = PDF::loadView('productos.reporteProductoPDF', compact('producto'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('reporte_producto_' . $producto->id_producto . '.pdf');
     }
 
     public function reporteExcel(Request $request)

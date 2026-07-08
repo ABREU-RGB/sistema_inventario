@@ -1,8 +1,92 @@
 <style>
-/* Estilos para asegurar que las flechitas (spinners) de los inputs numéricos sean visibles y clickeables */
-.cantidad-input, .precio-input, .descuento-input {
-    text-align: left !important;
-    padding-right: 25px !important;
+/* Ocultar las flechas (spinners) de los inputs numéricos para una apariencia limpia */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type=number] {
+    -moz-appearance: textfield;
+}
+
+/* Alineaciones correctas para los campos de la tabla */
+.cantidad-input {
+    text-align: center !important;
+    font-weight: bold;
+}
+.precio-input, .descuento-input, .subtotal-input {
+    text-align: right !important;
+}
+
+/* Forzar que el contenedor de la tabla tenga espacio suficiente abajo para que el desplegable abra hacia abajo */
+.table-responsive {
+    min-height: 280px !important;
+    overflow: visible !important;
+}
+
+/* Adaptación del alto y padding de Select2 al tamaño form-control-sm */
+.select2-container--bootstrap4 .select2-selection--single {
+    height: calc(1.8125rem + 2px) !important;
+    padding: .25rem .5rem !important;
+    font-size: .875rem !important;
+    line-height: 1.5 !important;
+    border-radius: .2rem !important;
+}
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+    line-height: 1.5 !important;
+    padding-left: 0 !important;
+    padding-right: 20px !important;
+}
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
+    height: calc(1.8125rem) !important;
+}
+
+/* Adaptar Select2 al modo oscuro */
+.select2-container--bootstrap4 .select2-selection--single {
+    background-color: #343a40 !important;
+    border: 1px solid #4b545c !important;
+    color: #fff !important;
+}
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+    color: #fff !important;
+}
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__placeholder {
+    color: #c2c7d0 !important;
+}
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow b {
+    border-color: #fff transparent transparent transparent !important;
+}
+.select2-container--bootstrap4.select2-container--open .select2-selection--single .select2-selection__arrow b {
+    border-color: transparent transparent #fff transparent !important;
+}
+
+/* Menú desplegable (Dropdown) de Select2 en Modo Oscuro */
+.select2-dropdown {
+    background-color: #343a40 !important;
+    border: 1px solid #4b545c !important;
+    color: #fff !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5) !important;
+}
+.select2-container--bootstrap4 .select2-search--dropdown .select2-search__field {
+    background-color: #2b3035 !important;
+    border: 1px solid #4b545c !important;
+    color: #fff !important;
+}
+.select2-results__option {
+    color: #fff !important;
+    padding: 6px 12px !important;
+}
+.select2-results__option[aria-disabled=true] {
+    color: #6c757d !important;
+    background-color: transparent !important;
+}
+.select2-results__option--highlighted[aria-selected] {
+    background-color: #007bff !important;
+    color: #fff !important;
+}
+.select2-results__option[aria-selected=true] {
+    background-color: #4b545c !important;
+    color: #fff !important;
 }
 </style>
 <div class="row">
@@ -31,7 +115,7 @@
                             <select name="cliente_id" id="cliente_id" class="form-control select2" required style="width: 100%;" data-url="{{ route('facturas.buscarClientes') }}">
                                 <option value="" {{ old('cliente_id', $factura->cliente_id ?? '') ? '' : 'selected' }}>Seleccione Cliente...</option>
                                 @foreach ($clientes as $cli)
-                                    <option value="{{ $cli->id }}" {{ (string) old('cliente_id', $factura->cliente_id ?? '') === (string) $cli->id ? 'selected' : '' }}>{{ $cli->nombre }} {{ $cli->apellido }} (Céd: {{ $cli->cedula }})</option>
+                                    <option value="{{ $cli->id }}" {{ (string) old('cliente_id', $factura->cliente_id ?? '') === (string) $cli->id ? 'selected' : '' }}>{{ $cli->nombre ?? $cli->name }} {{ $cli->apellido }} (Céd: {{ $cli->cedula }})</option>
                                 @endforeach
                             </select>
                         </div>
@@ -52,6 +136,14 @@
                                 <option value="biopago" {{ old('metodo_pago', $factura->metodo_pago ?? '') === 'biopago' ? 'selected' : '' }}>Biopago</option>
                                 <option value="binance" {{ old('metodo_pago', $factura->metodo_pago ?? '') === 'binance' ? 'selected' : '' }}>Binance</option>
                                 <option value="zelle" {{ old('metodo_pago', $factura->metodo_pago ?? '') === 'zelle' ? 'selected' : '' }}>Zelle</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="banco">Banco Asociado</label>
+                            <select name="banco" id="banco" class="form-control">
+                                <option value="">Ninguno (Efectivo/Otro)</option>
+                                <option value="Banesco" {{ old('banco', $factura->banco ?? '') === 'Banesco' ? 'selected' : '' }}>Banco Banesco</option>
+                                <option value="Banco de Venezuela" {{ old('banco', $factura->banco ?? '') === 'Banco de Venezuela' ? 'selected' : '' }}>Banco de Venezuela</option>
                             </select>
                         </div>
                     </div>
@@ -156,345 +248,488 @@
         };
     }
 
-    // Marcar que el formulario está abierto al cargar
-    if ($('#FormOpen').length) {
-        $('#FormOpen').val(1);
-    }
+    function init() {
+        // Declaración del array de productos para lectura en JS
+        const listaProductos = @json($productos ?? []);
+        const detallesFactura = @json($detalles ?? []);
 
-    // Declaración del array de productos para lectura en JS
-    const listaProductos = @json($productos);
-    const detallesFactura = @json($detalles ?? []);
+        // Marcar que el formulario está abierto al cargar
+        if ($('#FormOpen').length) {
+            $('#FormOpen').val(1);
+        }
 
-    // Inicializar filas con los detalles existentes o con una fila nueva
-    if (detallesFactura.length > 0) {
-        $('#detallesBody').empty();
-        detallesFactura.forEach(function(detalle) {
-            agregarFila(detalle);
-        });
-        calcularTotales();
-    } else {
-        agregarFila();
-    }
+        function initSelect2IfAvailable($element, options) {
+            if (typeof $.fn.select2 === 'function') {
+                $element.select2($.extend({
+                    allowClear: false,
+                    theme: 'bootstrap4',
+                    width: '100%'
+                }, options || {}));
+            }
+        }
 
-    function initClienteSelect2() {
-        $('#cliente_id').select2({
-            placeholder: 'Seleccione Cliente...',
-            allowClear: true,
-            theme: 'bootstrap4',
-            ajax: {
-                url: $('#cliente_id').data('url'),
-                dataType: 'json',
-                delay: 250,
-                data: function(params) {
-                    return {
-                        term: params.term || '',
-                        page: params.page || 1
-                    };
+        function initProductoSelect2($element) {
+            initSelect2IfAvailable($element, {
+                placeholder: 'Seleccione producto...',
+                ajax: {
+                    url: '{{ route("facturas.buscarProductos") }}',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            term: params.term || '',
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function(data, params) {
+                        params.page = params.page || 1;
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.pagination.more
+                            }
+                        };
+                    },
+                    cache: true
                 },
-                processResults: function(data, params) {
-                    params.page = params.page || 1;
-                    return {
-                        results: data.results,
-                        pagination: {
-                            more: data.pagination.more
-                        }
-                    };
-                },
-                cache: true
-            },
-            minimumInputLength: 0,
-            templateResult: function(item) {
-                if (item.loading) return item.text;
-                return `<div>${item.text}</div>`;
-            },
-            templateSelection: function(item) {
-                return item.text || item.id || 'Seleccione Cliente...';
-            }
-        });
-
-        $('#cliente_id').on('select2:open', function() {
-            var $select = $(this);
-            var url = $select.data('url');
-            $.ajax({
-                url: url,
-                dataType: 'json',
-                data: { term: '', page: 1 }
-            }).done(function(data) {
-                if (!data || !data.results) return;
-                data.results.forEach(function(item) {
-                    if ($select.find('option[value="' + item.id + '"]').length === 0) {
-                        var newOption = new Option(item.text, item.id, false, false);
-                        $select.append(newOption);
-                    }
-                });
-                setTimeout(function() {
-                    var $search = $('.select2-container--open .select2-search__field');
-                    if ($search.length) {
-                        $search.prop('disabled', false).focus();
-                    }
-                }, 10);
+                minimumInputLength: 0
             });
-        });
-    }
-
-    // Load Select2 assets dynamically if not already loaded, then init
-    if (typeof $.fn.select2 === 'undefined') {
-        var css1 = document.createElement('link');
-        css1.rel = 'stylesheet';
-        css1.href = 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css';
-        document.head.appendChild(css1);
-
-        var css2 = document.createElement('link');
-        css2.rel = 'stylesheet';
-        css2.href = '{{ asset("vendor/almasaeed2010/adminlte/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css") }}';
-        document.head.appendChild(css2);
-
-        var script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js';
-        script.onload = function() {
-            initClienteSelect2();
-        };
-        document.body.appendChild(script);
-    } else {
-        initClienteSelect2();
-    }
-
-    // Sincronizar estado inicial según condición de pago
-    $('#tipo').on('change', function() {
-        if ($(this).val() === 'credito') {
-            $('#estado').val('pendiente');
-            $('#metodo_pago').val('efectivo').prop('disabled', true);
-        } else {
-            $('#estado').val('pagada');
-            $('#metodo_pago').prop('disabled', false);
-        }
-    });
-
-    // Botón Agregar Fila
-    $('#btnAgregarFila').on('click', function() {
-        agregarFila();
-    });
-
-    // Eliminar fila
-    $(document).on('click', '.btn-remove-row', function() {
-        $(this).closest('tr').remove();
-        calcularTotales();
-    });
-
-    // Al cambiar el producto seleccionado
-    $(document).on('change', '.select-producto', function() {
-        const tr = $(this).closest('tr');
-        const prodId = $(this).val();
-        const prod = listaProductos.find(p => p.id_producto == prodId);
-
-        if (prod) {
-            const stockActual = typeof prod.stock_actual !== 'undefined' ? prod.stock_actual : 0;
-            tr.find('.stock-lbl').text(stockActual);
-            tr.find('.cantidad-input').attr('max', stockActual).val(stockActual > 0 ? 1 : 0);
-            tr.find('.precio-input').val(prod.precio);
-            tr.find('.descuento-input').val(0);
-            tr.find('.subtotal-input').val(prod.precio);
-        } else {
-            tr.find('.stock-lbl').text('0');
-            tr.find('.cantidad-input').val(0);
-            tr.find('.precio-input').val(0);
-            tr.find('.descuento-input').val(0);
-            tr.find('.subtotal-input').val(0);
-        }
-        calcularTotales();
-    });
-
-    // Al alterar cantidad, precio o descuento (input + change para capturar spinners/flechitas)
-    $(document).on('input change', '.cantidad-input, .precio-input, .descuento-input', function() {
-        const tr = $(this).closest('tr');
-        const cant = parseInt(tr.find('.cantidad-input').val()) || 0;
-        const precio = parseFloat(tr.find('.precio-input').val()) || 0;
-        const desc = parseFloat(tr.find('.descuento-input').val()) || 0;
-
-        const sub = (cant * precio) - desc;
-        tr.find('.subtotal-input').val(sub >= 0 ? sub.toFixed(2) : 0.00);
-
-        calcularTotales();
-    });
-
-    // Interceptar envío del formulario
-    $('#facturaForm').on('submit', function(e) {
-        e.preventDefault();
-
-        // Validar que haya al menos una fila
-        if ($('#detallesBody tr').length === 0) {
-            Swal.fire('Error', 'Debe agregar al menos un producto a la factura.', 'error');
-            return;
         }
 
-        // Compilar el objeto de envío
-        const formObj = {
-            cliente_id: $('#cliente_id').val(),
-            tipo: $('#tipo').val(),
-            metodo_pago: $('#metodo_pago').val(),
-            fecha: $('#fecha').val(),
-            estado: $('#estado').val(),
-            numero_factura: $('#numero_factura').val(),
-            subtotal: parseFloat($('#inputSubtotal').val()),
-            descuento: parseFloat($('#inputDescuento').val()),
-            impuesto: parseFloat($('#inputImpuesto').val()),
-            total: parseFloat($('#inputTotal').val()),
-            detalles: []
-        };
+        window.agregarFilaFactura = function(detalle = null) {
+            const tbody = document.getElementById('detallesBody');
+            if (!tbody) return;
 
-        let stockInsuficiente = false;
-        let errorMsg = '';
-
-        $('#detallesBody tr').each(function(index, el) {
-            const tr = $(el);
-            const prodId = tr.find('.select-producto').val();
-            const cant = parseInt(tr.find('.cantidad-input').val()) || 0;
-            const stock = parseInt(tr.find('.stock-lbl').text()) || 0;
-            const precio = parseFloat(tr.find('.precio-input').val()) || 0;
-            const desc = parseFloat(tr.find('.descuento-input').val()) || 0;
-            const sub = parseFloat(tr.find('.subtotal-input').val()) || 0;
-
-            if (!prodId) {
-                stockInsuficiente = true;
-                errorMsg = 'Por favor seleccione un producto para todas las filas.';
-                return false;
-            }
-
-            if (cant <= 0) {
-                stockInsuficiente = true;
-                errorMsg = 'La cantidad debe ser mayor que 0.';
-                return false;
-            }
-
-            if (cant > stock) {
-                stockInsuficiente = true;
-                const prodNom = tr.find('.select-producto option:selected').text();
-                errorMsg = `Stock insuficiente para ${prodNom}. Disponible: ${stock}`;
-                return false;
-            }
-
-            formObj.detalles.push({
-                producto_id: parseInt(prodId),
-                cantidad: cant,
-                precio_unitario: precio,
-                descuento: desc,
-                subtotal: sub
-            });
-        });
-
-        if (stockInsuficiente) {
-            Swal.fire('Error de Validación', errorMsg, 'error');
-            return;
-        }
-
-        // Envío AJAX
-        $.ajax({
-            url: $(this).attr('action'),
-            method: 'POST',
-            data: JSON.stringify(formObj),
-            contentType: 'application/json',
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            },
-            success: function(resp) {
-                if (resp && resp.status === 'success') {
-                    if (resp.pdf_url) {
-                        window.open(resp.pdf_url, '_blank');
-                    }
-                    $('#FormOpen').val(0);
-                    GoTo('{{ route('facturas.index') }}');
-                    setTimeout(function() {
-                        Swal.fire('Factura Guardada', resp.message, 'success');
-                    }, 600);
+            let options = '<option value="" disabled selected>Seleccione producto...</option>';
+            if (detalle) {
+                const p = Array.isArray(listaProductos) ? listaProductos.find(prod => prod.id_producto == detalle.producto_id) : null;
+                if (p) {
+                    const stockLabel = Number(p.stock_actual || 0) <= 0 ? ' (Agotado)' : ` (Stock: ${p.stock_actual})`;
+                    options = `<option value="${p.id_producto}" selected>${p.nombre} (Cód: ${p.codigo_barra})${stockLabel}</option>`;
                 } else {
-                    Swal.fire('Error', resp.message || 'Error desconocido.', 'error');
+                    options = `<option value="${detalle.producto_id}" selected>Producto #${detalle.producto_id}</option>`;
                 }
-            },
-            error: function(xhr) {
-                let msg = 'Error al registrar la factura.';
-                if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
-                Swal.fire('Error', msg, 'error');
+            }
+
+            const cantidad = detalle ? detalle.cantidad : 1;
+            const precio = detalle ? parseFloat(detalle.precio_unitario).toFixed(2) : '0.00';
+            const descuento = detalle ? parseFloat(detalle.descuento).toFixed(2) : '0.00';
+            const subtotal = detalle ? parseFloat(detalle.subtotal).toFixed(2) : '0.00';
+            const stockVal = detalle ? (Array.isArray(listaProductos) ? (listaProductos.find(p => p.id_producto == detalle.producto_id)?.stock_actual || 0) : 0) : 0;
+
+            const html = `
+                <tr>
+                    <td>
+                        <select class="form-control form-control-sm select-producto" required style="width: 100%;">
+                            ${options}
+                        </select>
+                    </td>
+                    <td class="text-center font-weight-bold" style="padding-top: 10px;">
+                        <span class="stock-lbl">${stockVal}</span>
+                    </td>
+                    <td>
+                        <input type="number" class="form-control form-control-sm cantidad-input text-center" min="1" value="${cantidad}" required>
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" class="form-control form-control-sm precio-input text-right" min="0" value="${precio}" readonly>
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" class="form-control form-control-sm descuento-input text-right" min="0" value="${descuento}" readonly>
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" class="form-control form-control-sm subtotal-input text-right" value="${subtotal}" readonly>
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-xs btn-remove-row"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+
+            const newRow = $(html);
+            $(tbody).append(newRow);
+
+            initProductoSelect2(newRow.find('.select-producto'));
+
+            if (!detalle) {
+                setTimeout(function() {
+                    newRow.find('.select-producto').select2('open');
+                }, 100);
+            }
+        };
+
+        // Inicializar filas con los detalles existentes o con una fila nueva
+        if (detallesFactura.length > 0) {
+            $('#detallesBody').empty();
+            detallesFactura.forEach(function(detalle) {
+                window.agregarFilaFactura(detalle);
+            });
+            calcularTotales();
+        } else {
+            window.agregarFilaFactura();
+        }
+
+        function initClienteSelect2() {
+            initSelect2IfAvailable($('#cliente_id'), {
+                placeholder: 'Seleccione Cliente...',
+                ajax: {
+                    url: $('#cliente_id').data('url'),
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            term: params.term || '',
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function(data, params) {
+                        params.page = params.page || 1;
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.pagination.more
+                            }
+                        };
+                    },
+                    cache: true
+                },
+                minimumInputLength: 0,
+                templateResult: function(item) {
+                    if (item.loading) return item.text;
+                    return `<div>${item.text}</div>`;
+                },
+                templateSelection: function(item) {
+                    return item.text || item.id || 'Seleccione Cliente...';
+                }
+            });
+
+            $('#cliente_id').on('select2:open', function() {
+                var $select = $(this);
+                var url = $select.data('url');
+                $.ajax({
+                    url: url,
+                    dataType: 'json',
+                    data: { term: '', page: 1 }
+                }).done(function(data) {
+                    if (!data || !data.results) return;
+                    data.results.forEach(function(item) {
+                        if ($select.find('option[value="' + item.id + '"]').length === 0) {
+                            var newOption = new Option(item.text, item.id, false, false);
+                            $select.append(newOption);
+                        }
+                    });
+                    setTimeout(function() {
+                        var $search = $('.select2-container--open .select2-search__field');
+                        if ($search.length) {
+                            $search.prop('disabled', false).focus();
+                        }
+                    }, 10);
+                });
+            });
+        }
+
+        // Load Select2 assets dynamically if not already loaded, then init
+        if (typeof $.fn.select2 === 'undefined') {
+            var css1 = document.createElement('link');
+            css1.rel = 'stylesheet';
+            css1.href = 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css';
+            document.head.appendChild(css1);
+
+            var css2 = document.createElement('link');
+            css2.rel = 'stylesheet';
+            css2.href = 'https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css';
+            document.head.appendChild(css2);
+
+            var script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js';
+            script.onload = function() {
+                initClienteSelect2();
+                // Initialize Select2 on any select-producto already in the DOM!
+                $('.select-producto').each(function() {
+                    initProductoSelect2($(this));
+                });
+            };
+            document.body.appendChild(script);
+        } else {
+            initClienteSelect2();
+        }
+
+        // Sincronizar estado inicial según condición de pago
+        $('#tipo').on('change', function() {
+            if ($(this).val() === 'credito') {
+                $('#estado').val('pendiente');
+            } else {
+                $('#estado').val('pagada');
             }
         });
-    });
 
-    // Añadir una nueva fila
-    function agregarFila(detalle = null) {
-        let options = '<option value="" disabled selected>Seleccione producto...</option>';
-        listaProductos.forEach(p => {
-            const selected = detalle && detalle.producto_id == p.id_producto ? 'selected' : '';
-            options += `<option value="${p.id_producto}" ${selected}>${p.nombre} (Cód: ${p.codigo_barra})</option>`;
+        // Controlar obligatoriedad de Banco Asociado según Método de Pago
+        function updateBancoRequired() {
+            const metodo = $('#metodo_pago').val();
+            const requiredMetodos = ['transferencia', 'pago_movil', 'tarjeta'];
+            const $bancoSelect = $('#banco');
+            const $bancoLabel = $('label[for="banco"]');
+
+            if (requiredMetodos.includes(metodo)) {
+                $bancoSelect.prop('required', true);
+                if ($bancoLabel.find('.text-danger').length === 0) {
+                    $bancoLabel.append(' <span class="text-danger">*</span>');
+                }
+            } else {
+                $bancoSelect.removeAttr('required');
+                $bancoLabel.find('.text-danger').remove();
+            }
+        }
+
+        $('#metodo_pago').on('change', updateBancoRequired);
+        updateBancoRequired();
+
+        // Botón Agregar Fila (Agrega una sola fila limpia)
+        $(document).on('click', '#btnAgregarFila', function(e) {
+            e.preventDefault();
+            if (typeof window.agregarFilaFactura === 'function') {
+                window.agregarFilaFactura();
+            }
         });
 
-        const cantidad = detalle ? detalle.cantidad : 0;
-        const precio = detalle ? parseFloat(detalle.precio_unitario).toFixed(2) : '0.00';
-        const descuento = detalle ? parseFloat(detalle.descuento).toFixed(2) : '0.00';
-        const subtotal = detalle ? parseFloat(detalle.subtotal).toFixed(2) : '0.00';
-        const stockVal = detalle ? (listaProductos.find(p => p.id_producto == detalle.producto_id)?.stock_actual || 0) : 0;
+        // Eliminar fila
+        $(document).on('click', '.btn-remove-row', function() {
+            $(this).closest('tr').remove();
+            calcularTotales();
+        });
 
-        const html = `
-            <tr>
-                <td>
-                    <select class="form-control form-control-sm select-producto" required>
-                        ${options}
-                    </select>
-                </td>
-                <td class="text-center font-weight-bold" style="padding-top: 10px;">
-                    <span class="stock-lbl">${stockVal}</span>
-                </td>
-                <td>
-                    <input type="number" class="form-control form-control-sm cantidad-input text-center" min="1" value="${cantidad}" required>
-                </td>
-                <td>
-                    <input type="number" step="0.01" class="form-control form-control-sm precio-input text-right" min="0" value="${precio}" required>
-                </td>
-                <td>
-                    <input type="number" step="0.01" class="form-control form-control-sm descuento-input text-right" min="0" value="${descuento}">
-                </td>
-                <td>
-                    <input type="number" step="0.01" class="form-control form-control-sm subtotal-input text-right" value="${subtotal}" readonly>
-                </td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-danger btn-xs btn-remove-row"><i class="fas fa-trash"></i></button>
-                </td>
-            </tr>
-        `;
-        $('#detallesBody').append(html);
-    }
+        // Al cambiar el producto seleccionado
+        $(document).on('change', '.select-producto', function() {
+            const tr = $(this).closest('tr');
+            const selectedData = $(this).select2('data');
+            const prod = selectedData && selectedData[0] ? selectedData[0] : null;
 
-    // Calcular totales de la factura
-    function calcularTotales() {
-        let subtotal = 0;
-        let descuento = 0;
+            if (prod && prod.id) {
+                // Check if prod has the custom properties (e.g. from AJAX search)
+                let precio = parseFloat(prod.precio);
+                let descVal = parseFloat(prod.descuento);
+                let stockActual = typeof prod.stock_actual !== 'undefined' ? parseInt(prod.stock_actual) : null;
 
-        $('#detallesBody tr').each(function(index, el) {
-            const tr = $(el);
+                // Fallback to local listaProductos if properties are not in the Select2 data object (like preloaded options)
+                if (isNaN(precio) || isNaN(descVal) || stockActual === null) {
+                    const localProd = (Array.isArray(listaProductos) ? listaProductos : []).find(p => p.id_producto == prod.id);
+                    if (localProd) {
+                        precio = parseFloat(localProd.precio) || 0;
+                        descVal = parseFloat(localProd.descuento) || 0;
+                        stockActual = typeof localProd.stock_actual !== 'undefined' ? parseInt(localProd.stock_actual) : 0;
+                    } else {
+                        precio = precio || 0;
+                        descVal = descVal || 0;
+                        stockActual = stockActual || 0;
+                    }
+                }
+
+                tr.find('.stock-lbl').text(stockActual);
+                tr.find('.cantidad-input').attr('max', stockActual).val(stockActual > 0 ? 1 : 0);
+                tr.find('.precio-input').val(precio.toFixed(2));
+                tr.find('.descuento-input').val(descVal.toFixed(2));
+                
+                const sub = (1 * precio) - descVal;
+                tr.find('.subtotal-input').val(sub >= 0 ? sub.toFixed(2) : 0.00);
+
+                // Focus and select the quantity field
+                setTimeout(function() {
+                    tr.find('.cantidad-input').focus().select();
+                }, 100);
+            } else {
+                tr.find('.stock-lbl').text('0');
+                tr.find('.cantidad-input').val(0);
+                tr.find('.precio-input').val('0.00');
+                tr.find('.descuento-input').val('0.00');
+                tr.find('.subtotal-input').val('0.00');
+            }
+            calcularTotales();
+        });
+
+        // Al alterar cantidad, precio o descuento (input + change para capturar spinners/flechitas)
+        $(document).on('input change', '.cantidad-input, .precio-input, .descuento-input', function() {
+            const tr = $(this).closest('tr');
             const cant = parseInt(tr.find('.cantidad-input').val()) || 0;
             const precio = parseFloat(tr.find('.precio-input').val()) || 0;
             const desc = parseFloat(tr.find('.descuento-input').val()) || 0;
 
-            subtotal += (cant * precio);
-            descuento += desc;
+            const sub = (cant * precio) - desc;
+            tr.find('.subtotal-input').val(sub >= 0 ? sub.toFixed(2) : 0.00);
+
+            calcularTotales();
         });
 
-        // Impuesto del 16% sobre subtotal neto
-        const neto = subtotal - descuento;
-        const impuesto = (neto > 0) ? (neto * 0.16) : 0.00;
-        const total = (neto > 0) ? (neto + impuesto) : 0.00;
+        // Interceptar envío del formulario
+        $('#facturaForm').on('submit', function(e) {
+            e.preventDefault();
 
-        // Renderizar etiquetas
-        $('#lblSubtotal').text('$' + subtotal.toFixed(2));
-        $('#lblDescuento').text('-$' + descuento.toFixed(2));
-        $('#lblImpuesto').text('$' + impuesto.toFixed(2));
-        $('#lblTotal').text('$' + total.toFixed(2));
+            var $form = $(this);
+            var actionUrl = $form.attr('action');
 
-        // Cargar en inputs ocultos
-        $('#inputSubtotal').val(subtotal.toFixed(2));
-        $('#inputDescuento').val(descuento.toFixed(2));
-        $('#inputImpuesto').val(impuesto.toFixed(2));
-        $('#inputTotal').val(total.toFixed(2));
+            function showError(title, msg) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire(title, msg, 'error');
+                } else {
+                    alert(title + ': ' + msg);
+                }
+            }
+
+            // Validar que haya al menos una fila
+            if ($('#detallesBody tr').length === 0) {
+                showError('Error', 'Debe agregar al menos un producto a la factura.');
+                return;
+            }
+
+            // Compilar el objeto de envío
+            const formObj = {
+                cliente_id: $('#cliente_id').val(),
+                tipo: $('#tipo').val(),
+                metodo_pago: $('#metodo_pago').val(),
+                banco: $('#banco').val(),
+                fecha: $('#fecha').val(),
+                estado: $('#estado').val(),
+                numero_factura: $('#numero_factura').val(),
+                subtotal: parseFloat($('#inputSubtotal').val()) || 0,
+                descuento: parseFloat($('#inputDescuento').val()) || 0,
+                impuesto: parseFloat($('#inputImpuesto').val()) || 0,
+                total: parseFloat($('#inputTotal').val()) || 0,
+                detalles: []
+            };
+
+            // Validar cliente
+            if (!formObj.cliente_id) {
+                showError('Error de Validación', 'Debe seleccionar un cliente.');
+                return;
+            }
+
+            let validationError = '';
+
+            $('#detallesBody tr').each(function(index, el) {
+                const tr = $(el);
+                const prodId = tr.find('.select-producto').val();
+                const cant = parseInt(tr.find('.cantidad-input').val()) || 0;
+                const precio = parseFloat(tr.find('.precio-input').val()) || 0;
+                const desc = parseFloat(tr.find('.descuento-input').val()) || 0;
+                const sub = parseFloat(tr.find('.subtotal-input').val()) || 0;
+
+                if (!prodId) {
+                    validationError = 'Por favor seleccione un producto para todas las filas.';
+                    return false; // break each
+                }
+
+                if (cant <= 0) {
+                    validationError = 'La cantidad debe ser mayor que 0.';
+                    return false;
+                }
+
+                formObj.detalles.push({
+                    producto_id: parseInt(prodId),
+                    cantidad: cant,
+                    precio_unitario: precio,
+                    descuento: desc,
+                    subtotal: sub
+                });
+            });
+
+            if (validationError) {
+                showError('Error de Validación', validationError);
+                return;
+            }
+
+            if (formObj.detalles.length === 0) {
+                showError('Error', 'Debe agregar al menos un producto a la factura.');
+                return;
+            }
+
+            // Deshabilitar el botón para evitar doble envío
+            var $btn = $form.find('button[type="submit"]');
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Procesando...');
+
+            // Envío AJAX
+            $.ajax({
+                url: actionUrl,
+                method: 'POST',
+                data: JSON.stringify(formObj),
+                contentType: 'application/json',
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                success: function(resp) {
+                    if (resp && resp.status === 'success') {
+                        if (resp.pdf_url) {
+                            window.open(resp.pdf_url, '_blank');
+                        }
+                        $('#FormOpen').val(0);
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire('Factura Guardada', resp.message || 'Factura registrada correctamente.', 'success').then(function() {
+                                GoTo('{{ route('facturas.index') }}');
+                            });
+                        } else {
+                            GoTo('{{ route('facturas.index') }}');
+                        }
+                    } else {
+                        showError('Error', resp.message || 'Error desconocido.');
+                        $btn.prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Guardar y Procesar Factura');
+                    }
+                },
+                error: function(xhr) {
+                    let msg = 'Error al registrar la factura.';
+                    try {
+                        if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
+                        else if (xhr.responseJSON && xhr.responseJSON.errors) {
+                            var errs = xhr.responseJSON.errors;
+                            msg = Object.values(errs).map(function(e){ return Array.isArray(e) ? e[0] : e; }).join('\n');
+                        }
+                    } catch(ex) {}
+                    showError('Error (' + xhr.status + ')', msg);
+                    $btn.prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Guardar y Procesar Factura');
+                }
+            });
+        });
+
+        function agregarFila(detalle = null) {
+            return window.agregarFilaFactura(detalle);
+        }
+
+        // Calcular totales de la factura
+        function calcularTotales() {
+            let subtotal = 0;
+            let descuento = 0;
+
+            $('#detallesBody tr').each(function(index, el) {
+                const tr = $(el);
+                const cant = parseInt(tr.find('.cantidad-input').val()) || 0;
+                const precio = parseFloat(tr.find('.precio-input').val()) || 0;
+                const desc = parseFloat(tr.find('.descuento-input').val()) || 0;
+
+                subtotal += (cant * precio);
+                descuento += desc;
+            });
+
+            // Impuesto del 16% sobre subtotal neto
+            const neto = subtotal - descuento;
+            const impuesto = (neto > 0) ? (neto * 0.16) : 0.00;
+            const total = (neto > 0) ? (neto + impuesto) : 0.00;
+
+            // Renderizar etiquetas
+            $('#lblSubtotal').text('$' + subtotal.toFixed(2));
+            $('#lblDescuento').text('-$' + descuento.toFixed(2));
+            $('#lblImpuesto').text('$' + impuesto.toFixed(2));
+            $('#lblTotal').text('$' + total.toFixed(2));
+
+            // Cargar en inputs ocultos
+            $('#inputSubtotal').val(subtotal.toFixed(2));
+            $('#inputDescuento').val(descuento.toFixed(2));
+            $('#inputImpuesto').val(impuesto.toFixed(2));
+            $('#inputTotal').val(total.toFixed(2));
+        }
+    }
+
+    if (window.jQuery) {
+        init();
+    } else {
+        window.addEventListener('DOMContentLoaded', init);
     }
 })();
 </script>

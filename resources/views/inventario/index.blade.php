@@ -24,6 +24,51 @@
     <script>
         window.routeInventarioIndex = '{{ route("inventario.index") }}';
 
+        function initSelect2() {
+            if (typeof $.fn.select2 === 'undefined') {
+                var css1 = document.createElement('link');
+                css1.rel = 'stylesheet';
+                css1.href = 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css';
+                document.head.appendChild(css1);
+
+                var css2 = document.createElement('link');
+                css2.rel = 'stylesheet';
+                css2.href = '{{ asset("vendor/almasaeed2010/adminlte/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css") }}';
+                document.head.appendChild(css2);
+
+                var script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js';
+                script.onload = function() {
+                    $('#producto_id').select2({
+                        placeholder: 'Seleccione producto...',
+                        allowClear: true,
+                        theme: 'bootstrap4',
+                        dropdownParent: $('#ajusteModal')
+                    });
+                };
+                document.body.appendChild(script);
+            } else {
+                $('#producto_id').select2({
+                    placeholder: 'Seleccione producto...',
+                    allowClear: true,
+                    theme: 'bootstrap4',
+                    dropdownParent: $('#ajusteModal')
+                });
+            }
+        }
+
+        // Initialize select2 when modal is shown or loaded
+        $(document).ready(function() {
+            initSelect2();
+        });
+
+        // Re-init on AJAX reloads
+        $(document).ajaxComplete(function() {
+            if ($('#producto_id').length && !$('#producto_id').hasClass("select2-hidden-accessible")) {
+                initSelect2();
+            }
+        });
+
         function reloadTable() {
             const table = document.querySelector('#example1')
             if (!table) return

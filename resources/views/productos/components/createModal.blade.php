@@ -40,12 +40,12 @@
                     <div class="row align-items-center mb-2">
                         <div class="col-md-6 form-group">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="modal_tiene_talla" name="tiene_talla" value="1">
-                                <label class="form-check-label" for="modal_tiene_talla">Este producto tiene talla</label>
+                                <input class="form-check-input" type="checkbox" id="modal_tiene_medidas" name="tiene_medidas" value="1">
+                                <label class="form-check-label" for="modal_tiene_medidas">Este producto tiene talla o peso</label>
                             </div>
                         </div>
                         <div class="col-md-6 text-right text-muted small">
-                            Si el producto no usa talla, no es necesario marcar ni completar este campo.
+                            Si el producto no usa talla o peso, no es necesario marcar ni completar este campo.
                         </div>
                     </div>
                     <div class="row">
@@ -53,9 +53,9 @@
                             <label for="modal_talla">Talla</label>
                             <input type="text" name="talla" id="modal_talla" class="form-control" placeholder="Ej. M, 40, L">
                         </div>
-                        <div class="col-md-4 form-group">
-                            <label for="modal_color">Color</label>
-                            <input type="text" name="color" id="modal_color" class="form-control" placeholder="Ej. Rojo (Opcional)">
+                        <div class="col-md-4 form-group d-none" id="modal_div_peso">
+                            <label for="modal_peso">Peso</label>
+                            <input type="text" name="peso" id="modal_peso" class="form-control" placeholder="Ej. 500g, 0.5kg">
                         </div>
                         <div class="col-md-4 form-group">
                             <label for="modal_precio">Precio <span class="text-danger">*</span></label>

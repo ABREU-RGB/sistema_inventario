@@ -137,8 +137,9 @@
     <div id="header">
         <table class="header-table">
             <tr>
-                <td class="header-cell" style="width: 15%;">
-                    <img src="{{ public_path('images/Logotipo_uptp.png') }}" height="45">
+                <td class="header-cell" style="width: 15%; vertical-align: middle;">
+                    <div style="font-weight: bold; font-size: 18px; color: var(--primary-dark);">UPTP</div>
+                    <div style="font-size: 10px; color: #555;">Inventario</div>
                 </td>
                 <td class="header-cell" style="width: 85%; padding-left: 10px;">
                     <div class="header-title">UPTP "J.J. MONTILLA"</div>
@@ -177,15 +178,15 @@
                             <td>{{ $inv->marca }}</td>
                             <td>{{ $inv->categoria }}</td>
                             <td class="text-right">${{ number_format($inv->precio, 2) }}</td>
-                            <td class="text-center font-weight-bold {{ $inv->stock_actual <= $inv->stock_minimo ? 'text-danger' : 'text-success' }}">
+                            <td class="text-center font-weight-bold {{ $inv->stock_actual <= ($inv->stock_minimo ?? 0) ? 'text-danger' : 'text-success' }}">
                                 {{ $inv->stock_actual }}
                             </td>
-                            <td class="text-center">{{ $inv->stock_minimo }}</td>
+                            <td class="text-center">{{ $inv->stock_minimo ?? 0 }}</td>
                             <td>{{ $inv->ubicacion ?? 'Almacén Principal' }}</td>
                             <td class="text-center">
                                 @if ($inv->stock_actual <= 0)
                                     <span class="badge badge-danger">Agotado</span>
-                                @elseif ($inv->stock_actual <= $inv->stock_minimo)
+                                @elseif ($inv->stock_actual <= ($inv->stock_minimo ?? 0))
                                     <span class="badge badge-warning">Stock Bajo</span>
                                 @else
                                     <span class="badge badge-success">Stock Correcto</span>

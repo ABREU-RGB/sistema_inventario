@@ -14,10 +14,10 @@ class UserController extends Controller
      */
     public function index()
     {
-        // $perPage define la cantidad, y pide los datos al modelo vía DB::table
         $perPage = request()->get('perPage', 10);
-        $usuarios = User::obtenerTodos($perPage);
-        return view('usuarios.index', compact('usuarios', 'perPage'));
+        $buscar = request()->get('buscar');
+        $usuarios = User::buscarUsuarios($buscar, $perPage);
+        return view('usuarios.index', compact('usuarios', 'perPage', 'buscar'));
     }
 
     /**
@@ -25,7 +25,7 @@ class UserController extends Controller
      */
     public function show($id)
     {
-        $usuario = User::buscarUsuarios($id);
+        $usuario = User::obtenerPorId($id);
         return view('usuarios.perfil', compact('usuario'));
     }
 
@@ -37,13 +37,16 @@ class UserController extends Controller
         // Validaciones regulares
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'apellido' => 'nullable|string|max:255',
             'email' => 'required|string|email|unique:users,email',
-            'perfil' => 'required|string|in:administrador,estudiante,bibliotecario',
+            'perfil' => 'required|string|in:administrador,estudiante,bibliotecario,cliente',
             'password' => 'required|string|min:6|confirmed',
+            'cedula' => 'nullable|string|max:255|unique:users,cedula',
+            'telefono' => 'nullable|string|max:255',
+            'direccion' => 'nullable|string',
+            'status' => 'nullable|string|in:activo,inactivo',
         ]);
 
-        // Se envía al modelo para que la procese en DB::table
-        // Retorna el identificador asignado en BD
         $userId = User::crearUsuario($validated);
 
         if ($request->expectsJson()) {
@@ -80,9 +83,14 @@ class UserController extends Controller
     {
         // Validar los datos del formulario
         $validated = $request->validate([
-            'perfil' => 'required|string|in:administrador,estudiante,bibliotecario',
+            'perfil' => 'required|string|in:administrador,estudiante,bibliotecario,cliente',
             'name' => 'required|string|max:255',
+            'apellido' => 'nullable|string|max:255',
             'email' => 'required|string|email|unique:users,email,' . $id,
+            'cedula' => 'nullable|string|max:255|unique:users,cedula,' . $id,
+            'telefono' => 'nullable|string|max:255',
+            'direccion' => 'nullable|string',
+            'status' => 'nullable|string|in:activo,inactivo',
         ]);
 
         User::actualizarUsuario($id, $validated);

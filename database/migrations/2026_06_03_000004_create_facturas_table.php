@@ -22,6 +22,7 @@ return new class extends Migration
             $table->decimal('descuento', 10, 2)->default(0.00);
             $table->decimal('total', 10, 2);
             $table->string('estado', 50)->default('pendiente');
+            $table->string('metodo_pago', 100)->nullable();
 
             $table->foreign('cliente_id')
                   ->references('id')

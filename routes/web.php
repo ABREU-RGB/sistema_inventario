@@ -111,6 +111,7 @@ Route::middleware('auth')->group(function () {
     // Productos
     Route::get('/productos', [App\Http\Controllers\ProductoController::class, 'index'])->name('productos.index');
     Route::get('/productos/reporte-pdf', [App\Http\Controllers\ProductoController::class, 'reportePDF'])->name('productos.reportePDF');
+    Route::get('/productos/{id}/reporte-pdf', [App\Http\Controllers\ProductoController::class, 'reporteIndividualPDF'])->name('productos.reporteIndividualPDF');
     Route::get('/productos/reporte-excel', [App\Http\Controllers\ProductoController::class, 'reporteExcel'])->name('productos.reporteExcel');
     Route::get('/productos/create', [App\Http\Controllers\ProductoController::class, 'create'])->name('productos.create');
     Route::post('/productos', [App\Http\Controllers\ProductoController::class, 'store'])->name('productos.store');
@@ -141,6 +142,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/facturas/{id}/reporte-pdf', [App\Http\Controllers\FacturaController::class, 'reporteFacturaPDF'])->name('facturas.reporteFacturaPDF');
     Route::get('/facturas/{id}/edit', [App\Http\Controllers\FacturaController::class, 'edit'])->name('facturas.edit');
     Route::get('/facturas/buscar-clientes', [App\Http\Controllers\FacturaController::class, 'buscarClientes'])->name('facturas.buscarClientes');
+    Route::get('/facturas/buscar-productos', [App\Http\Controllers\FacturaController::class, 'buscarProductos'])->name('facturas.buscarProductos');
     Route::get('/facturas/create', [App\Http\Controllers\FacturaController::class, 'create'])->name('facturas.create');
     Route::post('/facturas', [App\Http\Controllers\FacturaController::class, 'store'])->name('facturas.store');
     Route::post('/facturas/{id}', [App\Http\Controllers\FacturaController::class, 'update'])->name('facturas.update');

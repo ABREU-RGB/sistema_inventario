@@ -198,11 +198,11 @@
                             <div class="row mb-4">
                                 <div class="col-sm-12">
                                     <h6 class="mb-2 font-weight-bold">Datos del Cliente:</h6>
-                                    <div><b>Nombre:</b> ${fact.cliente_nombre} ${fact.cliente_apellido}</div>
-                                    <div><b>Cédula:</b> ${fact.cedula}</div>
-                                    <div><b>Teléfono:</b> ${fact.telefono}</div>
-                                    <div><b>Email:</b> ${fact.email}</div>
-                                    <div><b>Dirección:</b> ${fact.direccion}</div>
+                                    <div><b>Nombre:</b> ${fact.cliente_nombre} ${fact.cliente_apellido || ''}</div>
+                                    <div><b>Cédula:</b> ${fact.cedula || '—'}</div>
+                                    <div><b>Teléfono:</b> ${fact.telefono || '—'}</div>
+                                    <div><b>Email:</b> ${fact.email || '—'}</div>
+                                    <div><b>Dirección:</b> ${fact.direccion || '—'}</div>
                                 </div>
                             </div>
                             <div class="table-responsive-sm">

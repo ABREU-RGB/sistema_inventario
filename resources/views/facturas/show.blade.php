@@ -32,7 +32,8 @@
                     <strong>Nombre:</strong> {{ $factura->cliente_nombre }} {{ $factura->cliente_apellido }}<br>
                     <strong>Cédula:</strong> {{ $factura->cedula }}<br>
                     <strong>Teléfono:</strong> {{ $factura->telefono ?? '—' }}<br>
-                    <strong>Email:</strong> {{ $factura->email ?? '—' }}
+                    <strong>Email:</strong> {{ $factura->email ?? '—' }}<br>
+                    <strong>Método de Pago:</strong> {{ ucfirst($factura->metodo_pago ?? '—') }}
                 </p>
             </div>
             <div class="col-md-6 text-right">

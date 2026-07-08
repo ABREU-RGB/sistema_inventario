@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use App\Models\Inventario;
+use App\Models\Tesoreria;
 use Carbon\Carbon;
 
 class Factura extends Model
@@ -20,7 +22,9 @@ class Factura extends Model
         'impuesto',
         'descuento',
         'total',
-        'estado'
+        'estado',
+        'metodo_pago',
+        'banco'
     ];
 
     /**
@@ -30,7 +34,12 @@ class Factura extends Model
     {
         $query = DB::table('facturas')
             ->join('clientes', 'facturas.cliente_id', '=', 'clientes.id')
-            ->select('facturas.*', 'clientes.nombre as cliente_nombre', 'clientes.apellido as cliente_apellido', 'clientes.cedula');
+            ->select(
+                'facturas.*',
+                'clientes.nombre as cliente_nombre',
+                'clientes.apellido as cliente_apellido',
+                'clientes.cedula'
+            );
 
         if ($buscar) {
             $query->where(function ($q) use ($buscar) {
@@ -55,7 +64,16 @@ class Factura extends Model
     {
         return DB::table('facturas')
             ->join('clientes', 'facturas.cliente_id', '=', 'clientes.id')
-            ->select('facturas.*', 'clientes.nombre as cliente_nombre', 'clientes.apellido as cliente_apellido', 'clientes.cedula', 'clientes.email', 'clientes.telefono', 'clientes.direccion')
+            ->select(
+                'facturas.*',
+                'facturas.metodo_pago',
+                'clientes.nombre as cliente_nombre',
+                'clientes.apellido as cliente_apellido',
+                'clientes.cedula',
+                'clientes.email as cliente_email',
+                'clientes.telefono as cliente_telefono',
+                'clientes.direccion as cliente_direccion'
+            )
             ->where('facturas.id', $id)
             ->first();
     }
@@ -80,8 +98,10 @@ class Factura extends Model
         try {
             DB::beginTransaction();
 
-            // 1. Generar número de factura único si no se provee
-            $numeroFactura = $data['numero_factura'] ?? 'FAC-' . Carbon::now()->format('ymdHis');
+            // 1. Generar número de factura único si no se provee o está vacío
+            $numeroFactura = !empty(trim($data['numero_factura'] ?? ''))
+                ? trim($data['numero_factura'])
+                : 'FAC-' . Carbon::now()->format('ymdHis');
 
             // 2. Calcular totales en el servidor usando los detalles
             $subtotal = 0.00;
@@ -103,6 +123,8 @@ class Factura extends Model
                 'cliente_id' => $data['cliente_id'],
                 'numero_factura' => $numeroFactura,
                 'tipo' => $data['tipo'], // 'contado' o 'credito'
+                'metodo_pago' => $data['metodo_pago'] ?? null,
+                'banco' => $data['banco'] ?? null,
                 'fecha' => $data['fecha'] ?? Carbon::now()->toDateString(),
                 'subtotal' => $subtotal,
                 'impuesto' => $impuesto,
@@ -149,14 +171,15 @@ class Factura extends Model
 
             // 4. Si la factura es de contado o está pagada, registrar movimiento de ingreso en tesorería
             if ($data['tipo'] === 'contado' || ($data['estado'] ?? '') === 'pagada') {
-                Tesoreria::registrarMovimiento(
+                 Tesoreria::registrarMovimiento(
                     "Cobro Factura #{$numeroFactura}",
                     'ingreso',
                     $total,
                     $data['fecha'] ?? null,
                     $facturaId,
                     $data['metodo_pago'] ?? 'efectivo',
-                    "Ingreso por pago de factura de venta #{$numeroFactura}"
+                    "Ingreso por pago de factura de venta #{$numeroFactura}",
+                    $data['banco'] ?? null
                 );
                 
                 // Actualizar estado a pagada si era de contado

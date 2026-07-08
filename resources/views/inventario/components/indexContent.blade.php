@@ -20,10 +20,52 @@
             </div>
             
             <div class="card-body">
-                <form action="{{ route('inventario.index') }}" method="GET" class="mb-3 d-flex" style="max-width: 450px;">
-                    <input type="text" name="buscar" class="form-control mr-2"
-                        placeholder="Buscar por producto, código o ubicación..." value="{{ $buscar ?? '' }}">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-search mr-1"></i> Buscar</button>
+                <form action="{{ route('inventario.index') }}" method="GET" class="mb-3 d-flex align-items-center" style="max-width: 500px; width: 100%;">
+                    <div class="input-group" style="
+                        background: rgba(255,255,255,0.05);
+                        backdrop-filter: blur(12px);
+                        -webkit-backdrop-filter: blur(12px);
+                        border: 1px solid rgba(255,255,255,0.12);
+                        border-radius: 12px;
+                        overflow: hidden;
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+                        transition: all 0.3s ease;
+                        width: 100%;
+                    ">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="
+                                background: transparent;
+                                border: none;
+                                color: rgba(255,255,255,0.5);
+                                padding-left: 14px;
+                            "><i class="fas fa-search"></i></span>
+                        </div>
+                        <input type="text" name="buscar" class="form-control" style="
+                            background: transparent;
+                            border: none;
+                            color: #fff;
+                            padding: 10px 12px;
+                            font-size: 0.9rem;
+                            box-shadow: none !important;
+                        " placeholder="Buscar por producto, código o ubicación..." value="{{ $buscar ?? '' }}">
+                        <div class="input-group-append">
+                            <button type="submit" style="
+                                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                border: none;
+                                color: #fff;
+                                padding: 8px 20px;
+                                font-weight: 600;
+                                font-size: 0.85rem;
+                                letter-spacing: 0.5px;
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                text-transform: uppercase;
+                            " onmouseover="this.style.background='linear-gradient(135deg, #764ba2 0%, #667eea 100%)'; this.style.boxShadow='0 4px 15px rgba(102,126,234,0.4)';"
+                               onmouseout="this.style.background='linear-gradient(135deg, #667eea 0%, #764ba2 100%)'; this.style.boxShadow='none';">
+                                <i class="fas fa-search mr-1"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
                 </form>
 
                 <div class="table-responsive">
@@ -34,8 +76,6 @@
                                 <th>Producto</th>
                                 <th>Precio Unitario</th>
                                 <th style="text-align: center;">Stock Actual</th>
-                                <th style="text-align: center;">Stock Mínimo</th>
-                                <th>Ubicación</th>
                                 <th style="width: 130px; text-align: center;">Alerta</th>
                                 <th style="width: 120px; text-align: center;">Acciones</th>
                             </tr>
@@ -43,7 +83,7 @@
                         <tbody>
                             @if ($inventarios->isEmpty())
                                 <tr>
-                                    <td colspan="8" class="text-center text-muted">No se encontraron productos en el inventario.</td>
+                                    <td colspan="6" class="text-center text-muted">No se encontraron productos en el inventario.</td>
                                 </tr>
                             @endif
 
@@ -52,18 +92,14 @@
                                     <td><code>{{ $inv->codigo_barra }}</code></td>
                                     <td>{{ $inv->producto_nombre }}</td>
                                     <td>${{ number_format($inv->precio, 2) }}</td>
-                                    <td style="text-align: center;" class="font-weight-bold {{ $inv->stock_actual <= $inv->stock_minimo ? 'text-danger' : 'text-success' }}">
+                                    <td style="text-align: center;" class="font-weight-bold {{ $inv->stock_actual <= 0 ? 'text-danger' : 'text-success' }}">
                                         {{ $inv->stock_actual }}
                                     </td>
-                                    <td style="text-align: center;">{{ $inv->stock_minimo }}</td>
-                                    <td>{{ $inv->ubicacion }}</td>
                                     <td style="text-align: center;">
                                         @if ($inv->stock_actual <= 0)
                                             <span class="badge badge-danger px-2 py-1">Agotado</span>
-                                        @elseif ($inv->stock_actual <= $inv->stock_minimo)
-                                            <span class="badge badge-warning px-2 py-1">Stock Bajo</span>
                                         @else
-                                            <span class="badge badge-success px-2 py-1">Stock Correcto</span>
+                                            <span class="badge badge-success px-2 py-1">Disponible</span>
                                         @endif
                                     </td>
                                     <td style="text-align: center;">
@@ -100,7 +136,7 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <label for="producto_id">Seleccione Producto <span class="text-danger">*</span></label>
-                        <select name="producto_id" id="producto_id" class="form-control" required style="width: 100%;">
+                        <select name="producto_id" id="producto_id" class="form-control select2" required style="width: 100%;">
                             <option value="" disabled selected>Seleccione producto...</option>
                             @foreach ($productos as $prod)
                                 <option value="{{ $prod->id_producto }}">{{ $prod->nombre }} (Cód: {{ $prod->codigo_barra }})</option>
@@ -109,27 +145,20 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6 form-group">
-                            <label for="tipo_movimiento">Tipo Movimiento <span class="text-danger">*</span></label>
+                        <div class="col-md-4 form-group">
+                            <label for="tipo_movimiento">Movimiento <span class="text-danger">*</span></label>
                             <select name="tipo_movimiento" id="tipo_movimiento" class="form-control" required>
-                                <option value="entrada" selected>Entrada (+) / Abastecimiento</option>
-                                <option value="salida">Salida (-) / Ajuste o Consumo</option>
+                                <option value="entrada" selected>Entrada (+)</option>
+                                <option value="salida">Salida (-)</option>
                             </select>
                         </div>
-                        <div class="col-md-6 form-group">
+                        <div class="col-md-4 form-group">
                             <label for="cantidad">Cantidad <span class="text-danger">*</span></label>
                             <input type="number" name="cantidad" id="cantidad" class="form-control" min="1" placeholder="Ej. 10" required>
                         </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 form-group">
+                        <div class="col-md-4 form-group">
                             <label for="fecha">Fecha <span class="text-danger">*</span></label>
                             <input type="date" name="fecha" id="fecha" class="form-control" value="{{ date('Y-m-d') }}" required>
-                        </div>
-                        <div class="col-md-6 form-group">
-                            <label for="referencia">Referencia</label>
-                            <input type="text" name="referencia" id="referencia" class="form-control" placeholder="Ej. Compra Fact #992">
                         </div>
                     </div>
 

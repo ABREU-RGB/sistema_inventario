@@ -126,8 +126,9 @@
     <div id="header">
         <table class="header-table">
             <tr>
-                <td class="header-cell" style="width: 15%;">
-                    <img src="{{ public_path('images/Logotipo_uptp.png') }}" height="45">
+                <td class="header-cell" style="width: 15%; vertical-align: middle;">
+                    <div style="font-weight: bold; font-size: 18px; color: var(--primary-dark);">UPTP</div>
+                    <div style="font-size: 10px; color: #555;">Productos</div>
                 </td>
                 <td class="header-cell" style="width: 85%; padding-left: 10px;">
                     <div class="header-title">UPTP "J.J. MONTILLA"</div>

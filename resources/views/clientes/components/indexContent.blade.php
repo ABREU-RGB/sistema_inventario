@@ -8,18 +8,56 @@
                         <i class="fas fa-plus"></i>
                         <b>Crear Nuevo (Pantalla)</b>
                     </a>
-                    <button type="button" class="btn btn-success btn-sm shadow" data-toggle="modal" data-target="#createModal">
-                        <i class="fas fa-plus"></i>
-                        <b>Crear Nuevo (Modal)</b>
-                    </button>
                 </div>
             </div>
             
             <div class="card-body">
-                <form action="{{ route('clientes.index') }}" method="GET" class="mb-3 d-flex" style="max-width: 450px;">
-                    <input type="text" name="buscar" class="form-control mr-2"
-                        placeholder="Buscar por nombre, apellido, cédula o email..." value="{{ $buscar ?? '' }}">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-search mr-1"></i> Buscar</button>
+                <form action="{{ route('clientes.index') }}" method="GET" class="mb-3 d-flex align-items-center" style="max-width: 500px; width: 100%;">
+                    <div class="input-group" style="
+                        background: rgba(255,255,255,0.05);
+                        backdrop-filter: blur(12px);
+                        -webkit-backdrop-filter: blur(12px);
+                        border: 1px solid rgba(255,255,255,0.12);
+                        border-radius: 12px;
+                        overflow: hidden;
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+                        transition: all 0.3s ease;
+                        width: 100%;
+                    ">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="
+                                background: transparent;
+                                border: none;
+                                color: rgba(255,255,255,0.5);
+                                padding-left: 14px;
+                            "><i class="fas fa-search"></i></span>
+                        </div>
+                        <input type="text" name="buscar" class="form-control" style="
+                            background: transparent;
+                            border: none;
+                            color: #fff;
+                            padding: 10px 12px;
+                            font-size: 0.9rem;
+                            box-shadow: none !important;
+                        " placeholder="Buscar por nombre, apellido, cédula o email..." value="{{ $buscar ?? '' }}">
+                        <div class="input-group-append">
+                            <button type="submit" style="
+                                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                border: none;
+                                color: #fff;
+                                padding: 8px 20px;
+                                font-weight: 600;
+                                font-size: 0.85rem;
+                                letter-spacing: 0.5px;
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                text-transform: uppercase;
+                            " onmouseover="this.style.background='linear-gradient(135deg, #764ba2 0%, #667eea 100%)'; this.style.boxShadow='0 4px 15px rgba(102,126,234,0.4)';"
+                               onmouseout="this.style.background='linear-gradient(135deg, #667eea 0%, #764ba2 100%)'; this.style.boxShadow='none';">
+                                <i class="fas fa-search mr-1"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
                 </form>
 
                 <div class="table-responsive">
@@ -136,10 +174,8 @@
 
                 <div class="d-flex justify-content-center mt-3">
                     {{ $clientes->appends(['buscar' => $buscar])->links() }}
-                </div>
+                 </div>
             </div>
         </div>
     </div>
 </div>
-
-@include('clientes.components.createModal')

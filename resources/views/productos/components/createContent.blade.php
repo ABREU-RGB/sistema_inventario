@@ -63,16 +63,22 @@
                     <div class="row align-items-center mb-2">
                         <div class="col-md-6 form-group">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="tiene_talla" name="tiene_talla" value="1">
-                                <label class="form-check-label" for="tiene_talla">Este producto tiene talla</label>
+                                <input class="form-check-input" type="checkbox" id="tiene_medidas" name="tiene_medidas" value="1">
+                                <label class="form-check-label" for="tiene_medidas"><b>Este producto tiene medidas</b></label>
                             </div>
                         </div>
-                        <div class="col-md-6 text-right text-muted small">
-                            Si el producto no usa talla, no es necesario marcar ni completar este campo.
-                        </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-4 form-group d-none" id="div_talla">
+                    <div class="row d-none" id="div_medidas">
+                        <div class="col-md-3 form-group">
+                            <label for="color">Color</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-palette"></i></span>
+                                </div>
+                                <input type="text" class="form-control" id="color" name="color" placeholder="Ej. Rojo">
+                            </div>
+                        </div>
+                        <div class="col-md-3 form-group" id="div_talla">
                             <label for="talla">Talla</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -81,16 +87,36 @@
                                 <input type="text" class="form-control" id="talla" name="talla" placeholder="Ej. M, 40, L">
                             </div>
                         </div>
-                        <div class="col-md-4 form-group">
-                            <label for="color">Color</label>
+                        <div class="col-md-3 form-group d-none" id="div_peso">
+                            <label for="peso">Peso</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="fas fa-palette"></i></span>
+                                    <span class="input-group-text"><i class="fas fa-weight-hanging"></i></span>
                                 </div>
-                                <input type="text" class="form-control" id="color" name="color" placeholder="Ej. Rojo (Opcional)">
+                                <input type="text" class="form-control" id="peso" name="peso" placeholder="Ej. 500g, 0.5kg">
                             </div>
                         </div>
-                        <div class="col-md-4 form-group">
+                        <div class="col-md-3 form-group">
+                            <label for="alto">Alto (cm)</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-arrows-alt-v"></i></span>
+                                </div>
+                                <input type="number" step="0.01" class="form-control" id="alto" name="alto" placeholder="Ej. 10.0">
+                            </div>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            <label for="ancho">Ancho (cm)</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-arrows-alt-h"></i></span>
+                                </div>
+                                <input type="number" step="0.01" class="form-control" id="ancho" name="ancho" placeholder="Ej. 5.0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
                             <label for="precio">Precio Unitario <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -99,24 +125,25 @@
                                 <input type="number" step="0.01" class="form-control" id="precio" name="precio" placeholder="0.00" required>
                             </div>
                         </div>
+                        <div class="col-md-6 form-group">
+                            <label for="descuento">Descuento del Producto ($)</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">$</span>
+                                </div>
+                                <input type="number" step="0.01" class="form-control" id="descuento" name="descuento" value="0.00" placeholder="0.00">
+                            </div>
+                        </div>
                     </div>
 
                     <hr>
                     <h5 class="text-secondary"><i class="fas fa-warehouse mr-2"></i>Inicialización del Inventario</h5>
                     <div class="row">
-                        <div class="col-md-3 form-group">
+                        <div class="col-md-6 form-group">
                             <label for="stock_inicial">Stock Inicial</label>
                             <input type="number" class="form-control" id="stock_inicial" name="stock_inicial" value="1" min="0">
                         </div>
-                        <div class="col-md-3 form-group">
-                            <label for="stock_minimo">Stock Mínimo</label>
-                            <input type="number" class="form-control" id="stock_minimo" name="stock_minimo" value="5">
-                        </div>
-                        <div class="col-md-3 form-group">
-                            <label for="ubicacion">Ubicación Almacén</label>
-                            <input type="text" class="form-control" id="ubicacion" name="ubicacion" value="Almacén Principal">
-                        </div>
-                        <div class="col-md-4 form-group">
+                        <div class="col-md-6 form-group">
                             <label for="estatus">Estatus <span class="text-danger">*</span></label>
                             <select name="estatus" id="estatus" class="form-control" required>
                                 <option value="1" selected>Disponible</option>
@@ -134,3 +161,13 @@
         </div>
     </div>
 </div>
+
+<script>
+(function() {
+    if (typeof window.GoTo !== 'function') {
+        window.GoTo = function(url) {
+            window.location.href = url;
+        };
+    }
+})();
+</script>

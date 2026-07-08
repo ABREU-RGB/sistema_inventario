@@ -21,10 +21,52 @@
             </div>
             
             <div class="card-body">
-                <form action="{{ route('facturas.index') }}" method="GET" class="mb-3 d-flex" style="max-width: 450px;">
-                    <input type="text" name="buscar" class="form-control mr-2"
-                        placeholder="Buscar por nº factura, cliente o cédula..." value="{{ $buscar ?? '' }}">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-search mr-1"></i> Buscar</button>
+                <form action="{{ route('facturas.index') }}" method="GET" class="mb-3 d-flex align-items-center" style="max-width: 500px; width: 100%;">
+                    <div class="input-group" style="
+                        background: rgba(255,255,255,0.05);
+                        backdrop-filter: blur(12px);
+                        -webkit-backdrop-filter: blur(12px);
+                        border: 1px solid rgba(255,255,255,0.12);
+                        border-radius: 12px;
+                        overflow: hidden;
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+                        transition: all 0.3s ease;
+                        width: 100%;
+                    ">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="
+                                background: transparent;
+                                border: none;
+                                color: rgba(255,255,255,0.5);
+                                padding-left: 14px;
+                            "><i class="fas fa-search"></i></span>
+                        </div>
+                        <input type="text" name="buscar" class="form-control" style="
+                            background: transparent;
+                            border: none;
+                            color: #fff;
+                            padding: 10px 12px;
+                            font-size: 0.9rem;
+                            box-shadow: none !important;
+                        " placeholder="Buscar por nº factura, cliente o cédula..." value="{{ $buscar ?? '' }}">
+                        <div class="input-group-append">
+                            <button type="submit" style="
+                                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                border: none;
+                                color: #fff;
+                                padding: 8px 20px;
+                                font-weight: 600;
+                                font-size: 0.85rem;
+                                letter-spacing: 0.5px;
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                text-transform: uppercase;
+                            " onmouseover="this.style.background='linear-gradient(135deg, #764ba2 0%, #667eea 100%)'; this.style.boxShadow='0 4px 15px rgba(102,126,234,0.4)';"
+                               onmouseout="this.style.background='linear-gradient(135deg, #667eea 0%, #764ba2 100%)'; this.style.boxShadow='none';">
+                                <i class="fas fa-search mr-1"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
                 </form>
 
                 <div class="table-responsive">

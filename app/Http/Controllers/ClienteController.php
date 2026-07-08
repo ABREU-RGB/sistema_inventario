@@ -31,15 +31,20 @@ class ClienteController extends Controller
 
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
+        $data = $request->all();
+        $data['email'] = $request->input('email') ?: '';
+        $data['direccion'] = $request->input('direccion') ?: '';
+        $data['status'] = $request->input('status') ?: 'activo';
+
+        $validator = Validator::make($data, [
             'nombre' => 'required|string|max:50',
             'apellido' => 'required|string|max:50',
             'cedula_tipo' => 'required|in:V,J,P',
             'cedula' => ['required', 'regex:/^[0-9]{1,9}$/'],
             'codigo_area' => ['nullable', 'regex:/^\+?\d{1,4}$/'],
             'telefono' => ['required', 'regex:/^[0-9]{1,13}$/'],
-            'direccion' => 'required|string',
-            'email' => 'required|string|email|max:255|unique:clientes,email',
+            'direccion' => 'nullable|string',
+            'email' => 'nullable|string|email|max:255|unique:clientes,email',
             'status' => 'required|string|max:50'
         ]);
 
@@ -61,7 +66,8 @@ class ClienteController extends Controller
         $telefonoDigits = preg_replace('/\D/', '', $codigoArea . $request->input('telefono'));
 
         try {
-            $data = $request->all();
+            $data['email'] = $request->input('email') ?: '';
+            $data['direccion'] = $request->input('direccion') ?: '';
             $data['cedula'] = $cedulaFull;
             $data['telefono'] = $telefonoDigits;
             Cliente::crear($data);
@@ -105,15 +111,20 @@ class ClienteController extends Controller
 
     public function update(Request $request, $id)
     {
-        $validator = Validator::make($request->all(), [
+        $data = $request->all();
+        $data['email'] = $request->input('email') ?: '';
+        $data['direccion'] = $request->input('direccion') ?: '';
+        $data['status'] = $request->input('status') ?: 'activo';
+
+        $validator = Validator::make($data, [
             'nombre' => 'required|string|max:50',
             'apellido' => 'required|string|max:50',
             'cedula_tipo' => 'required|in:V,J,P',
             'cedula' => ['required', 'regex:/^[0-9]{1,9}$/'],
             'codigo_area' => ['nullable', 'regex:/^\+?\d{1,4}$/'],
             'telefono' => ['required', 'regex:/^[0-9]{1,13}$/'],
-            'direccion' => 'required|string',
-            'email' => 'required|string|email|max:255|unique:clientes,email,' . $id,
+            'direccion' => 'nullable|string',
+            'email' => 'nullable|string|email|max:255|unique:clientes,email,' . $id,
             'status' => 'required|string|max:50'
         ]);
 
@@ -135,7 +146,8 @@ class ClienteController extends Controller
         $telefonoDigits = preg_replace('/\D/', '', $codigoArea . $request->input('telefono'));
 
         try {
-            $data = $request->all();
+            $data['email'] = $request->input('email') ?: '';
+            $data['direccion'] = $request->input('direccion') ?: '';
             $data['cedula'] = $cedulaFull;
             $data['telefono'] = $telefonoDigits;
             Cliente::actualizar($id, $data);

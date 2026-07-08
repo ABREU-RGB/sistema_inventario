@@ -25,6 +25,7 @@
                             </option>
                             <option value="bibliotecario" {{ old('perfil') == 'bibliotecario' ? 'selected' : '' }}>
                                 Bibliotecario</option>
+                            <option value="cliente" {{ old('perfil') == 'cliente' ? 'selected' : '' }}>Cliente</option>
                         </select>
                     </div>
                     @error('perfil')
@@ -34,7 +35,7 @@
 
                 <!-- Nombre -->
                 <div class="form-group">
-                    <label for="name">Nombre completo</label>
+                    <label for="name">Nombre</label>
                     <div class="input-group mb-3">
                         <div class="input-group-prepend">
                             <span class="input-group-text inline-block"><i class="fas fa-user"></i></span>
@@ -45,6 +46,54 @@
                     @error('name')
                         <div class="alert text-danger p-0 m-0"><b>Este campo es obligatorio.</b></div>
                     @enderror
+                </div>
+
+                <!-- Apellido -->
+                <div class="form-group">
+                    <label for="apellido">Apellido</label>
+                    <div class="input-group mb-3">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text inline-block"><i class="fas fa-user"></i></span>
+                        </div>
+                        <input type="text" class="form-control" id="apellido" name="apellido"
+                            placeholder="Ingrese el apellido" value="{{ old('apellido') }}">
+                    </div>
+                </div>
+
+                <!-- Cédula -->
+                <div class="form-group">
+                    <label for="cedula">Cédula / RIF</label>
+                    <div class="input-group mb-3">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text inline-block"><i class="fas fa-id-card"></i></span>
+                        </div>
+                        <input type="text" class="form-control" id="cedula" name="cedula"
+                            placeholder="Ej. V12345678" value="{{ old('cedula') }}">
+                    </div>
+                </div>
+
+                <!-- Teléfono -->
+                <div class="form-group">
+                    <label for="telefono">Teléfono</label>
+                    <div class="input-group mb-3">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text inline-block"><i class="fas fa-phone"></i></span>
+                        </div>
+                        <input type="text" class="form-control" id="telefono" name="telefono"
+                            placeholder="Ej. 04121234567" value="{{ old('telefono') }}">
+                    </div>
+                </div>
+
+                <!-- Dirección -->
+                <div class="form-group">
+                    <label for="direccion">Dirección</label>
+                    <div class="input-group mb-3">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text inline-block"><i class="fas fa-map-marker-alt"></i></span>
+                        </div>
+                        <input type="text" class="form-control" id="direccion" name="direccion"
+                            placeholder="Ej. Calle 5 con Av 2" value="{{ old('direccion') }}">
+                    </div>
                 </div>
 
                 <!-- Email -->

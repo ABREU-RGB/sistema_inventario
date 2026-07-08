@@ -17,7 +17,7 @@ class InventarioController extends Controller
     {
         $buscar = $request->input('buscar');
         $inventarios = Inventario::buscarInventarios($buscar, 10);
-        $productos = DB::table('productos')->where('estatus', 1)->get(); // Para el selector de ajuste
+        $productos = DB::table('productos')->where('estatus', 1)->orderBy('id_producto', 'desc')->get(); // Para el selector de ajuste (ordenados por el más reciente)
 
         if ($request->ajax()) {
             return view('inventario.components.indexContent', compact('inventarios', 'buscar', 'productos'));
@@ -31,7 +31,6 @@ class InventarioController extends Controller
             'producto_id' => 'required|integer|exists:productos,id_producto',
             'cantidad' => 'required|integer|min:1',
             'tipo_movimiento' => 'required|string|in:entrada,salida',
-            'referencia' => 'nullable|string|max:255',
             'observacion' => 'nullable|string',
             'fecha' => 'required|date'
         ]);
@@ -41,7 +40,7 @@ class InventarioController extends Controller
                 $request->producto_id,
                 $request->cantidad,
                 $request->tipo_movimiento,
-                $request->referencia ?? 'Ajuste Manual',
+                'Ajuste Manual',
                 $request->observacion ?? 'Ajuste manual de inventario',
                 $request->fecha
             );

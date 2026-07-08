@@ -76,12 +76,12 @@
 
                     <div class="row">
                         <div class="col-md-6 form-group">
-                            <label for="email">Email <span class="text-danger">*</span></label>
+                            <label for="email">Email (opcional)</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fas fa-envelope"></i></span>
                                 </div>
-                                <input type="email" class="form-control" id="email" name="email" value="{{ $cliente->email }}" required>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ $cliente->email }}">
                             </div>
                         </div>
                         <div class="col-md-6 form-group">
@@ -99,8 +99,8 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="direccion">Dirección <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="direccion" name="direccion" rows="3" required>{{ $cliente->direccion }}</textarea>
+                        <label for="direccion">Dirección (opcional)</label>
+                        <textarea class="form-control" id="direccion" name="direccion" rows="3">{{ $cliente->direccion }}</textarea>
                     </div>
 
                     <div class="form-group text-right">
@@ -112,3 +112,13 @@
         </div>
     </div>
 </div>
+
+<script>
+(function() {
+    if (typeof window.GoTo !== 'function') {
+        window.GoTo = function(url) {
+            window.location.href = url;
+        };
+    }
+})();
+</script>

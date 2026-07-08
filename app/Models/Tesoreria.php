@@ -31,7 +31,7 @@ class Tesoreria extends Model
     /**
      * Busca y pagina los movimientos de tesorería (unidos con detalle_tesoreria).
      */
-    public static function buscarMovimientos($buscar = null, $porPagina = 5, $fecha_inicio = null, $fecha_fin = null)
+    public static function buscarMovimientos($buscar = null, $porPagina = 5, $fecha_inicio = null, $fecha_fin = null, $banco = null)
     {
         $query = DB::table('detalle_tesoreria')
             ->join('tesoreria', 'detalle_tesoreria.tesoreria_id', '=', 'tesoreria.id')
@@ -46,6 +46,17 @@ class Tesoreria extends Model
                 'clientes.apellido as cliente_apellido',
                 'clientes.cedula as cliente_cedula'
             );
+
+        if ($banco) {
+            if ($banco === 'Caja General') {
+                $query->where(function ($q) {
+                    $q->whereNull('detalle_tesoreria.banco')
+                      ->orWhere('detalle_tesoreria.banco', '');
+                });
+            } else {
+                $query->where('detalle_tesoreria.banco', $banco);
+            }
+        }
 
         if ($buscar) {
              $query->where(function ($q) use ($buscar) {
@@ -70,7 +81,7 @@ class Tesoreria extends Model
     /**
      * Registra un nuevo movimiento en la tesorería y actualiza el saldo general.
      */
-    public static function registrarMovimiento($concepto, $tipo, $monto, $fecha = null, $facturaId = null, $metodoPago = 'efectivo', $descripcion = null)
+    public static function registrarMovimiento($concepto, $tipo, $monto, $fecha = null, $facturaId = null, $metodoPago = 'efectivo', $descripcion = null, $banco = null)
     {
         try {
             DB::beginTransaction();
@@ -102,6 +113,7 @@ class Tesoreria extends Model
                 'factura_id' => $facturaId,
                 'tipo_movimiento' => $tipo,
                 'metodo_pago' => $metodoPago,
+                'banco' => $banco,
                 'descripcion' => $descripcion,
                 'fecha' => $fechaMovimiento,
                 'saldo_anterior' => $saldoAnterior,

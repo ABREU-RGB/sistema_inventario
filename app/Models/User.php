@@ -23,33 +23,38 @@ class User extends Authenticatable
     protected $fillable = [
         'perfil',
         'name',
+        'apellido',
+        'cedula',
+        'telefono',
+        'direccion',
+        'status',
         'email',
         'password',
     ];
 
     /**
-     * Filtra perfiles, nombres y correos empleando DB::table.
+     * Filtra perfiles, nombres, apellidos, cédulas, teléfonos y correos empleando DB::table.
      * 
      * @param string|null $buscar   Texto a localizar.
      * @param int         $cantidad Cantidad de resultados.
      */
     public static function buscarUsuarios($buscar = null, $cantidad = 10)
-{
-    $query = DB::table('users');
+    {
+        $query = DB::table('users');
 
-        // Se agrupa en OR para buscar en múltiples campos
-    if ($buscar) {
-        
+        if ($buscar) {
             $query->where(function ($q) use ($buscar) {
                 $q->where('perfil', 'like', "%{$buscar}%")
                   ->orWhere('name', 'like', "%{$buscar}%")
+                  ->orWhere('apellido', 'like', "%{$buscar}%")
+                  ->orWhere('cedula', 'like', "%{$buscar}%")
+                  ->orWhere('telefono', 'like', "%{$buscar}%")
                   ->orWhere('email', 'like', "%{$buscar}%");
             });
+        }
 
+        return $query->paginate($cantidad);
     }
-
-    return $query->paginate($cantidad);
-}
 
     /**
      * Retorna paginación simple de todos los usuarios
@@ -74,13 +79,16 @@ class User extends Authenticatable
      */
     public static function crearUsuario($data)
     {
-        // insertGetId asegura insertar la fila y devolver al mismo tiempo su PK
         return DB::table('users')->insertGetId([
             'name'       => $data['name'],
+            'apellido'   => $data['apellido'] ?? null,
             'email'      => $data['email'],
             'perfil'     => $data['perfil'],
-            // En Query Builder no hay autohashing (Cast), por ende se encripta manualmente
             'password'   => Hash::make($data['password']),
+            'cedula'     => $data['cedula'] ?? null,
+            'telefono'   => $data['telefono'] ?? null,
+            'direccion'  => $data['direccion'] ?? null,
+            'status'     => $data['status'] ?? 'activo',
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
         ]);
@@ -92,9 +100,14 @@ class User extends Authenticatable
     public static function actualizarUsuario($id, $data)
     {
         return DB::table('users')->where('id', $id)->update([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'perfil' => $data['perfil'] ?? 'estudiante',
+            'name'       => $data['name'],
+            'apellido'   => $data['apellido'] ?? null,
+            'email'      => $data['email'],
+            'perfil'     => $data['perfil'] ?? 'estudiante',
+            'cedula'     => $data['cedula'] ?? null,
+            'telefono'   => $data['telefono'] ?? null,
+            'direccion'  => $data['direccion'] ?? null,
+            'status'     => $data['status'] ?? 'activo',
             'updated_at' => Carbon::now(),
         ]);
     }

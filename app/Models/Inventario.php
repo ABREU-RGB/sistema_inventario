@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
 
 class Inventario extends Model
@@ -14,8 +15,6 @@ class Inventario extends Model
     protected $fillable = [
         'producto_id',
         'stock_actual',
-        'stock_minimo',
-        'ubicacion',
         'updated_at'
     ];
 
@@ -26,15 +25,31 @@ class Inventario extends Model
     {
         self::sincronizarInventario();
 
+        $stockMinimoField = Schema::hasColumn('inventario', 'stock_minimo')
+            ? 'inventario.stock_minimo'
+            : DB::raw('0 as stock_minimo');
+        $ubicacionField = Schema::hasColumn('inventario', 'ubicacion')
+            ? 'inventario.ubicacion'
+            : DB::raw("'' as ubicacion");
+
         $query = DB::table('inventario')
             ->join('productos', 'inventario.producto_id', '=', 'productos.id_producto')
-            ->select('inventario.*', 'productos.nombre as producto_nombre', 'productos.codigo_barra', 'productos.precio');
+            ->select(
+                'inventario.id',
+                'inventario.producto_id',
+                'inventario.stock_actual',
+                $stockMinimoField,
+                $ubicacionField,
+                'inventario.updated_at',
+                'productos.nombre as producto_nombre',
+                'productos.codigo_barra',
+                'productos.precio'
+            );
 
         if ($buscar) {
             $query->where(function ($q) use ($buscar) {
                 $q->where('productos.nombre', 'like', "%{$buscar}%")
-                  ->orWhere('productos.codigo_barra', 'like', "%{$buscar}%")
-                  ->orWhere('inventario.ubicacion', 'like', "%{$buscar}%");
+                  ->orWhere('productos.codigo_barra', 'like', "%{$buscar}%");
             });
         }
 
@@ -64,8 +79,6 @@ class Inventario extends Model
             $insertData[] = [
                 'producto_id' => $producto->id_producto,
                 'stock_actual' => 0,
-                'stock_minimo' => 0,
-                'ubicacion' => 'Almacén Principal',
                 'updated_at' => $now
             ];
         }
@@ -88,8 +101,6 @@ class Inventario extends Model
                 $invId = DB::table('inventario')->insertGetId([
                     'producto_id' => $productoId,
                     'stock_actual' => 0,
-                    'stock_minimo' => 0,
-                    'ubicacion' => 'Almacén Principal',
                     'updated_at' => Carbon::now()
                 ]);
                 $inv = DB::table('inventario')->where('id', $invId)->first();
@@ -150,10 +161,22 @@ class Inventario extends Model
     {
         self::sincronizarInventario();
 
+        $stockMinimoField = Schema::hasColumn('inventario', 'stock_minimo')
+            ? 'inventario.stock_minimo'
+            : DB::raw('0 as stock_minimo');
+        $ubicacionField = Schema::hasColumn('inventario', 'ubicacion')
+            ? 'inventario.ubicacion'
+            : DB::raw("'' as ubicacion");
+
         $query = DB::table('inventario')
             ->join('productos', 'inventario.producto_id', '=', 'productos.id_producto')
             ->select(
-                'inventario.*',
+                'inventario.id',
+                'inventario.producto_id',
+                'inventario.stock_actual',
+                $stockMinimoField,
+                $ubicacionField,
+                'inventario.updated_at',
                 'productos.nombre as producto_nombre',
                 'productos.codigo_barra',
                 'productos.precio',
@@ -164,8 +187,7 @@ class Inventario extends Model
         if ($buscar) {
             $query->where(function ($q) use ($buscar) {
                 $q->where('productos.nombre', 'like', "%{$buscar}%")
-                  ->orWhere('productos.codigo_barra', 'like', "%{$buscar}%")
-                  ->orWhere('inventario.ubicacion', 'like', "%{$buscar}%");
+                  ->orWhere('productos.codigo_barra', 'like', "%{$buscar}%");
             });
         }
 

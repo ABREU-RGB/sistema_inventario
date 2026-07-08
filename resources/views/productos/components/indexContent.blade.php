@@ -14,20 +14,58 @@
                     </a>
                     <a href="javascript:void(0)" onclick="GoTo('{{ route('productos.create') }}')" class="btn btn-primary btn-sm shadow mr-1">
                         <i class="fas fa-plus"></i>
-                        <b>Crear Nuevo (Pantalla)</b>
+                        <b>Crear Nuevo</b>
                     </a>
-                    <button type="button" class="btn btn-primary btn-sm shadow" data-toggle="modal" data-target="#createModal">
-                        <i class="fas fa-plus"></i>
-                        <b>Crear Nuevo (Modal)</b>
-                    </button>
                 </div>
             </div>
             
             <div class="card-body">
-                <form action="{{ route('productos.index') }}" method="GET" class="mb-3 d-flex" style="max-width: 450px;">
-                    <input type="text" name="buscar" class="form-control mr-2"
-                        placeholder="Buscar por nombre, código de barra, marca o categoría..." value="{{ $buscar ?? '' }}">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-search mr-1"></i> Buscar</button>
+                <form action="{{ route('productos.index') }}" method="GET" class="mb-3 d-flex align-items-center" style="max-width: 500px; width: 100%;">
+                    <div class="input-group" style="
+                        background: rgba(255,255,255,0.05);
+                        backdrop-filter: blur(12px);
+                        -webkit-backdrop-filter: blur(12px);
+                        border: 1px solid rgba(255,255,255,0.12);
+                        border-radius: 12px;
+                        overflow: hidden;
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+                        transition: all 0.3s ease;
+                        width: 100%;
+                    ">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="
+                                background: transparent;
+                                border: none;
+                                color: rgba(255,255,255,0.5);
+                                padding-left: 14px;
+                            "><i class="fas fa-search"></i></span>
+                        </div>
+                        <input type="text" name="buscar" class="form-control" style="
+                            background: transparent;
+                            border: none;
+                            color: #fff;
+                            padding: 10px 12px;
+                            font-size: 0.9rem;
+                            box-shadow: none !important;
+                        " placeholder="Buscar por nombre, código de barra, marca o categoría..." value="{{ $buscar ?? '' }}">
+                        <div class="input-group-append">
+                            <button type="submit" style="
+                                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                border: none;
+                                color: #fff;
+                                padding: 8px 20px;
+                                font-weight: 600;
+                                font-size: 0.85rem;
+                                letter-spacing: 0.5px;
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                text-transform: uppercase;
+                            " onmouseover="this.style.background='linear-gradient(135deg, #764ba2 0%, #667eea 100%)'; this.style.boxShadow='0 4px 15px rgba(102,126,234,0.4)';"
+                               onmouseout="this.style.background='linear-gradient(135deg, #667eea 0%, #764ba2 100%)'; this.style.boxShadow='none';">
+                                <i class="fas fa-search mr-1"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
                 </form>
 
                 <div class="table-responsive">
@@ -38,11 +76,8 @@
                                 <th>Nombre</th>
                                 <th>Marca</th>
                                 <th>Categoría</th>
-                                <th>Talla</th>
-                                <th>Color</th>
+                                <th>Talla / Peso</th>
                                 <th>Precio</th>
-                                <th style="width: 100px; text-align: center;">Stock Actual</th>
-                                <th style="width: 100px; text-align: center;">Stock Mínimo</th>
                                 <th style="width: 100px; text-align: center;">Estado</th>
                                 <th style="width: 150px; text-align: center;">Acciones</th>
                             </tr>
@@ -50,7 +85,7 @@
                         <tbody>
                             @if ($productos->isEmpty())
                                 <tr>
-                                    <td colspan="11" class="text-center text-muted">No se encontraron productos registrados.</td>
+                                    <td colspan="8" class="text-center text-muted">No se encontraron productos registrados.</td>
                                 </tr>
                             @endif
 
@@ -60,13 +95,8 @@
                                     <td>{{ $producto->nombre }}</td>
                                     <td>{{ $producto->marca }}</td>
                                     <td>{{ $producto->categoria }}</td>
-                                    <td style="text-align: center;">{{ $producto->talla ?: '-' }}</td>
-                                    <td>{{ $producto->color ?: '-' }}</td>
+                                    <td style="text-align: center;">{{ optional($producto)->talla ?: optional($producto)->peso ?: '-' }}</td>
                                     <td><b>${{ number_format($producto->precio, 2) }}</b></td>
-                                    <td style="text-align: center;" class="font-weight-bold {{ $producto->stock_actual <= $producto->stock_minimo ? 'text-danger' : 'text-success' }}">
-                                        {{ $producto->stock_actual ?? 0 }}
-                                    </td>
-                                    <td style="text-align: center;">{{ $producto->stock_minimo ?? 0 }}</td>
                                     <td style="text-align: center;">
                                         @if ($producto->estatus == 1)
                                             <span class="badge badge-success px-2 py-1">Disponible</span>
@@ -96,9 +126,13 @@
                                                             <div class="col-6 mb-2"><b>Código Barra:</b> <p><code>{{ $producto->codigo_barra }}</code></p></div>
                                                             <div class="col-6 mb-2"><b>Marca:</b> <p>{{ $producto->marca }}</p></div>
                                                             <div class="col-6 mb-2"><b>Categoría:</b> <p>{{ $producto->categoria }}</p></div>
-                                                            <div class="col-6 mb-2"><b>Talla:</b> <p>{{ $producto->talla ?: '-' }}</p></div>
-                                                            <div class="col-6 mb-2"><b>Color:</b> <p>{{ $producto->color ?: '-' }}</p></div>
-                                                            <div class="col-6 mb-2"><b>Precio:</b> <p>${{ number_format($producto->precio, 2) }}</p></div>
+                                                            <div class="col-6 mb-2"><b>Talla / Peso:</b> <p>{{ optional($producto)->talla ?: optional($producto)->peso ?: '-' }}</p></div>
+                                                            <div class="col-6 mb-2"><b>Color:</b> <p>{{ optional($producto)->color ?: '-' }}</p></div>
+                                                            <div class="col-6 mb-2"><b>Alto:</b> <p>{{ optional($producto)->alto ? optional($producto)->alto . ' cm' : '-' }}</p></div>
+                                                            <div class="col-6 mb-2"><b>Ancho:</b> <p>{{ optional($producto)->ancho ? optional($producto)->ancho . ' cm' : '-' }}</p></div>
+                                                            <div class="col-6 mb-2"><b>Precio:</b> <p>${{ number_format(optional($producto)->precio, 2) }}</p></div>
+                                                            <div class="col-6 mb-2"><b>Descuento:</b> <p>${{ number_format(optional($producto)->descuento ?? 0, 2) }}</p></div>
+                                                            <div class="col-6 mb-2"><b>Stock Actual:</b> <p class="font-weight-bold text-success">{{ optional($producto)->stock_actual ?? 0 }}</p></div>
                                                             <div class="col-6 mb-2"><b>Estado:</b> <p>
                                                                 <span class="badge badge-{{ $producto->estatus == 1 ? 'success' : 'danger' }}">{{ $producto->estatus == 1 ? 'Disponible' : 'Descontinuado' }}</span>
                                                             </p></div>
@@ -106,6 +140,9 @@
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
+                                                        <a href="{{ route('productos.reporteIndividualPDF', $producto->id_producto) }}" target="_blank" class="btn btn-danger">
+                                                            <i class="fas fa-file-pdf"></i> Descargar reporte
+                                                        </a>
                                                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
                                                     </div>
                                                 </div>
@@ -133,14 +170,14 @@
                                                         </button>
                                                     </div>
                                                     <div class="modal-body">
-                                                        ¿Estás seguro de que deseas eliminar permanentemente el producto <b>{{ $producto->nombre }}</b>? Esta acción no se puede deshacer.
+                                                        ¿Estás seguro de que deseas desactivar el producto <b>{{ $producto->nombre }}</b>? El registro permanecerá en la base de datos con estatus 0.
                                                     </div>
                                                     <div class="modal-footer">
                                                         <form action="{{ route('productos.destroy', $producto->id_producto) }}" method="POST">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-                                                            <button type="submit" class="btn btn-danger">Eliminar</button>
+                                                            <button type="submit" class="btn btn-danger">Desactivar</button>
                                                         </form>
                                                     </div>
                                                 </div>
@@ -160,5 +197,3 @@
         </div>
     </div>
 </div>
-
-@include('productos.components.createModal')

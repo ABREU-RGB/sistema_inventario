@@ -105,31 +105,93 @@
             }
         }
 
-        function toggleTallaField(checkbox) {
-            const isModal = checkbox.id === 'modal_tiene_talla';
-            const prefix = isModal ? 'modal_' : '';
-            const divTalla = document.getElementById(prefix + 'div_talla');
-            const inputTalla = document.getElementById(prefix + 'talla');
-            if (!divTalla || !inputTalla) return;
-
-            if (checkbox.checked) {
-                divTalla.classList.remove('d-none');
-            } else {
-                divTalla.classList.add('d-none');
-                inputTalla.value = '';
+        function toggleMedidasField(checkbox, prefix = '') {
+            const divMedidas = document.getElementById(prefix + 'div_medidas');
+            if (divMedidas) {
+                if (checkbox.checked) {
+                    divMedidas.classList.remove('d-none');
+                } else {
+                    divMedidas.classList.add('d-none');
+                    const inputs = divMedidas.querySelectorAll('input');
+                    inputs.forEach(input => input.value = '');
+                }
+            } else if (!checkbox.checked) {
+                const inputs = document.querySelectorAll('#' + prefix + 'div_talla input, #' + prefix + 'div_peso input');
+                inputs.forEach(input => input.value = '');
             }
+            updateMedidaType(prefix);
+        }
+
+        function updateMedidaType(prefix = '') {
+            const categoriaInput = document.getElementById(prefix + 'categoria');
+            const divTalla = document.getElementById(prefix + 'div_talla');
+            const divPeso = document.getElementById(prefix + 'div_peso');
+            const checkbox = document.getElementById(prefix + 'tiene_medidas');
+            if (!categoriaInput || !divTalla || !divPeso || !checkbox) return;
+
+            const categoria = categoriaInput.value.trim().toLowerCase();
+            const tallaCategories = [
+                'calzado', 'camisa', 'camiseta', 'pantalon', 'pantalón', 'blusa',
+                'vestido', 'falda', 'chaqueta', 'abrigo', 'traje', 'jeans', 'ropa', 'uniforme', 'zapato', 'short', 'sweater', 'suéter'
+            ];
+            const pesoCategories = [
+                'alimento', 'alimentos', 'comida', 'bebida', 'golosina', 'snack', 'bebidas', 'producto alimenticio', 'alimenticio', 'agua', 'leche', 'cereal'
+            ];
+
+            const matchTalla = tallaCategories.some(keyword => categoria.includes(keyword));
+            const matchPeso = pesoCategories.some(keyword => categoria.includes(keyword));
+            const campoVisible = checkbox.checked;
+
+            if (!campoVisible) {
+                divTalla.classList.add('d-none');
+                divPeso.classList.add('d-none');
+                return;
+            }
+
+            if (matchTalla) {
+                divTalla.classList.remove('d-none');
+                divPeso.classList.add('d-none');
+                return;
+            }
+
+            if (matchPeso) {
+                divTalla.classList.add('d-none');
+                divPeso.classList.remove('d-none');
+                return;
+            }
+
+            divTalla.classList.remove('d-none');
+            divPeso.classList.add('d-none');
         }
 
         document.addEventListener('change', function(event) {
-            if (event.target.matches('input[type="checkbox"][name="tiene_talla"]')) {
-                toggleTallaField(event.target);
+            if (event.target.matches('input[type="checkbox"][name="tiene_medidas"]')) {
+                const prefix = event.target.id === 'modal_tiene_medidas' ? 'modal_' : '';
+                toggleMedidasField(event.target, prefix);
+            }
+            if (event.target.matches('input[type="text"][id$="categoria"]')) {
+                const prefix = event.target.id === 'modal_categoria' ? 'modal_' : '';
+                updateMedidaType(prefix);
             }
         });
 
+        // Toggle on dynamic content injection
+        $(document).on('change', '#tiene_medidas', function() {
+            toggleMedidasField(this);
+        });
+        $(document).on('change', '#modal_tiene_medidas', function() {
+            toggleMedidasField(this, 'modal_');
+        });
+        $(document).on('change', '#categoria, #modal_categoria', function() {
+            const prefix = this.id === 'modal_categoria' ? 'modal_' : '';
+            updateMedidaType(prefix);
+        });
+
         document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('input[type="checkbox"][name="tiene_talla"]').forEach(function(checkbox) {
-                toggleTallaField(checkbox);
-            });
+            const checkbox = document.getElementById('tiene_medidas');
+            if (checkbox) toggleMedidasField(checkbox);
+            updateMedidaType('');
+            updateMedidaType('modal_');
         });
 
         window.addEventListener('popstate', function(event) {

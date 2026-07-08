@@ -58,8 +58,8 @@
                     </div>
                     <div class="row">
                         <div class="col-md-6 form-group">
-                            <label for="modal_email">Email <span class="text-danger">*</span></label>
-                            <input type="email" name="email" id="modal_email" class="form-control" placeholder="correo@ejemplo.com" required>
+                            <label for="modal_email">Email (opcional)</label>
+                            <input type="email" name="email" id="modal_email" class="form-control" placeholder="correo@ejemplo.com">
                         </div>
                         <div class="col-md-6 form-group">
                             <label for="modal_status">Estado <span class="text-danger">*</span></label>
@@ -70,8 +70,8 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="modal_direccion">Dirección <span class="text-danger">*</span></label>
-                        <textarea name="direccion" id="modal_direccion" class="form-control" rows="3" placeholder="Dirección residencial..." required></textarea>
+                        <label for="modal_direccion">Dirección (opcional)</label>
+                        <textarea name="direccion" id="modal_direccion" class="form-control" rows="3" placeholder="Dirección residencial..."></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 class Cliente extends Model
@@ -21,22 +23,36 @@ class Cliente extends Model
     ];
 
     /**
-     * Busca clientes paginados por coincidencia en nombre, apellido, cédula o email.
+     * Busca clientes paginados por coincidencia en nombre, apellido, cédula, email o teléfono.
      */
     public static function buscarClientes($buscar = null, $porPagina = 10)
     {
-        $query = DB::table('clientes');
+        $query = DB::table('clientes')
+            ->select(
+                'clientes.id',
+                'clientes.nombre',
+                'clientes.apellido',
+                'clientes.cedula',
+                'clientes.telefono',
+                'clientes.direccion',
+                'clientes.email',
+                'clientes.status',
+                'clientes.created_at',
+                'clientes.updated_at'
+            )
+            ->where('clientes.status', '<>', '0');
 
         if ($buscar) {
             $query->where(function ($q) use ($buscar) {
-                $q->where('nombre', 'like', "%{$buscar}%")
-                  ->orWhere('apellido', 'like', "%{$buscar}%")
-                  ->orWhere('cedula', 'like', "%{$buscar}%")
-                  ->orWhere('email', 'like', "%{$buscar}%");
+                $q->where('clientes.nombre', 'like', "%{$buscar}%")
+                  ->orWhere('clientes.apellido', 'like', "%{$buscar}%")
+                  ->orWhere('clientes.cedula', 'like', "%{$buscar}%")
+                  ->orWhere('clientes.telefono', 'like', "%{$buscar}%")
+                  ->orWhere('clientes.email', 'like', "%{$buscar}%");
             });
         }
 
-        return $query->orderBy('id', 'desc')->paginate($porPagina);
+        return $query->orderBy('clientes.id', 'desc')->paginate($porPagina);
     }
 
     /**
@@ -44,11 +60,25 @@ class Cliente extends Model
      */
     public static function obtenerPorId($id)
     {
-        return DB::table('clientes')->where('id', $id)->first();
+        return DB::table('clientes')
+            ->select(
+                'clientes.id',
+                'clientes.nombre',
+                'clientes.apellido',
+                'clientes.cedula',
+                'clientes.telefono',
+                'clientes.direccion',
+                'clientes.email',
+                'clientes.status',
+                'clientes.created_at',
+                'clientes.updated_at'
+            )
+            ->where('id', $id)
+            ->first();
     }
 
     /**
-     * Inserta un nuevo cliente en la base de datos.
+     * Inserta un nuevo cliente (como usuario con perfil cliente) en la base de datos.
      */
     public static function crear($data)
     {
@@ -57,8 +87,8 @@ class Cliente extends Model
             'apellido' => $data['apellido'],
             'cedula' => $data['cedula'],
             'telefono' => $data['telefono'],
-            'direccion' => $data['direccion'],
-            'email' => $data['email'],
+            'direccion' => $data['direccion'] ?? '',
+            'email' => $data['email'] ?? '',
             'status' => $data['status'] ?? 'activo',
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now()
@@ -75,18 +105,21 @@ class Cliente extends Model
             'apellido' => $data['apellido'],
             'cedula' => $data['cedula'],
             'telefono' => $data['telefono'],
-            'direccion' => $data['direccion'],
-            'email' => $data['email'],
+            'direccion' => $data['direccion'] ?? '',
+            'email' => $data['email'] ?? '',
             'status' => $data['status'] ?? 'activo',
             'updated_at' => Carbon::now()
         ]);
     }
 
     /**
-     * Elimina un cliente por su id.
+     * Elimina un cliente por su id (eliminado lógico, queda en 0).
      */
     public static function eliminar($id)
     {
-        return DB::table('clientes')->where('id', $id)->delete();
+        return DB::table('clientes')->where('id', $id)->update([
+            'status' => '0',
+            'updated_at' => Carbon::now()
+        ]);
     }
 }
